@@ -77,7 +77,7 @@ jobs:
             build-for-testing | tee build/simulator-build.log
 
       - name: Boot iPhone simulator
-        timeout-minutes: 6
+        timeout-minutes: 11
         shell: bash
         env:
           BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
@@ -96,23 +96,34 @@ jobs:
                   print(output, end="" if output.endswith("\n") else "\n", flush=True)
               return output or ""
 
+          def run(cmd, timeout=None):
+              return subprocess.run(cmd, check=False, timeout=timeout,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
           simulator = os.environ["BABY_SIMULATOR_ID"]
-          print(f"Waiting for simulator {simulator} to boot (maximum 300 seconds).", flush=True)
-          try:
-              result = subprocess.run(["xcrun", "simctl", "bootstatus", simulator, "-b"],
-                                      check=True, timeout=300, stdout=subprocess.PIPE,
-                                      stderr=subprocess.STDOUT, text=True)
-          except subprocess.TimeoutExpired as error:
-              emit(error.output)
-              print("::error::iPhone simulator did not finish booting within 300 seconds.", file=sys.stderr)
-              raise SystemExit(1)
-          except subprocess.CalledProcessError as error:
-              emit(error.stdout)
-              print(f"::error::Simulator boot failed with exit code {error.returncode}.", file=sys.stderr)
-              raise SystemExit(error.returncode)
-          output = emit(result.stdout)
-          if re.search(r"data\s+migration\s+failed", output, flags=re.IGNORECASE):
-              print("::error::Simulator reported Data Migration Failed despite a successful exit code; UI tests will not run.", file=sys.stderr)
+
+          def attempt(attempt_number):
+              print(f"--- Boot attempt {attempt_number}: reset {simulator} before booting. ---", flush=True)
+              run(["xcrun", "simctl", "shutdown", simulator])
+              run(["xcrun", "simctl", "erase", simulator])
+              print(f"Waiting for simulator {simulator} to boot (maximum 240 seconds).", flush=True)
+              try:
+                  result = run(["xcrun", "simctl", "bootstatus", simulator, "-b"], timeout=240)
+              except subprocess.TimeoutExpired as error:
+                  emit(error.output)
+                  print("::error::iPhone simulator did not finish booting within 240 seconds.", file=sys.stderr)
+                  return False
+              output = emit(result.stdout)
+              if result.returncode != 0:
+                  print(f"::error::Simulator boot failed with exit code {result.returncode}.", file=sys.stderr)
+                  return False
+              if re.search(r"data\s+migration\s+failed", output, flags=re.IGNORECASE):
+                  print("::error::Simulator reported Data Migration Failed; erasing and retrying once.", file=sys.stderr)
+                  return False
+              return True
+
+          if not attempt(1) and not attempt(2):
+              print("::error::Simulator did not boot after two attempts; UI tests will not run.", file=sys.stderr)
               raise SystemExit(1)
           PY
 

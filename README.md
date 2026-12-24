@@ -81,7 +81,7 @@ swift test
 bash scripts/test-ios.sh
 ```
 
-GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。CI 将 `BABY_SIMULATOR_OS` 固定为 `26.2`，优先普通 iPhone 17 / Pro，避免自动选择 Air。模拟器编译、启动、实际测试是独立步骤：先完成 `build-for-testing`，再限时启动模拟器，最后执行 `test-without-building`。模拟器启动最长等待 300 秒，每项 UI 测试最多运行 180 秒；超时会使检查失败。启动输出中出现 `Data Migration Failed` 时也会停止，保留日志并跳过 UI 测试，不把它视为成功启动。
+GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。CI 将 `BABY_SIMULATOR_OS` 固定为 `26.2`，优先普通 iPhone 17 / Pro，避免自动选择 Air。模拟器编译、启动、实际测试是独立步骤：先完成 `build-for-testing`，再限时启动模拟器，最后执行 `test-without-building`。启动前会先关闭并擦除模拟器，每次尝试最长等待 240 秒；失败或输出中出现 `Data Migration Failed` 时自动擦除并重试一次，两次都失败才判定失败，保留日志且不把它视为成功启动。每项 UI 测试最多运行 180 秒，超时会使检查失败。
 
 UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、`.xcresult` 和可选导出的截图附件会作为 Actions artifact 保留 7 天；附件导出失败会明确记录，但不会改变实际测试的通过或失败结果。
 
