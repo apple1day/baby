@@ -23,6 +23,9 @@ final class NotificationService {
     }
 
     func sync(_ data: AppData, disabledForTesting: Bool) async {
+        // UI tests share the app bundle's notification center. Leave personal
+        // pending notifications untouched even when the test data store is reset.
+        guard !disabledForTesting else { return }
         generation += 1
         let currentGeneration = generation
         let pending = await center.pendingNotificationRequests()
@@ -30,7 +33,7 @@ final class NotificationService {
         center.removePendingNotificationRequests(withIdentifiers: pending
             .filter { $0.identifier.hasPrefix("baby.care.") }
             .map(\.identifier))
-        guard data.remindersEnabled, !disabledForTesting, !data.isDemo else { return }
+        guard data.remindersEnabled, !data.isDemo else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional,
               generation == currentGeneration, !Task.isCancelled else { return }

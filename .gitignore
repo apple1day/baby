@@ -13,6 +13,9 @@ DerivedData/
 *.p8
 Signing.xcconfig
 backups/
+xiaoya-backup-*.json
+xiaoya-original-*.json
+records-v*.json
 *.log
 __pycache__/
 
