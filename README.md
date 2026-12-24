@@ -78,7 +78,7 @@ swift test
 bash scripts/test-ios.sh
 ```
 
-GitHub Actions 在 `macos-26` 上运行同类检查，包括核心单元测试、iOS 编译和 UI 测试。UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、截图所在的 `.xcresult` 会作为 Actions artifact 保留 7 天。
+GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、截图所在的 `.xcresult` 会作为 Actions artifact 保留 7 天。
 
 当前状态以仓库 Actions 的实际结果为准。真机通知、签名、文件分享与不同系统设置的体验仍建议按[测试清单](docs/TESTING.md)验证。
 
