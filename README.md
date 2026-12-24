@@ -20,7 +20,7 @@
 
 ### 1. 准备
 
-- 一台安装完整 **Xcode 16 或更新版本**的 Mac。
+- 一台安装完整 **Xcode 16 或更新版本**的 Mac；真机测试时，Xcode 还需要支持手机当前的 iOS 版本。
 - iPhone 系统为 **iOS 17 或更新版本**。
 - 在 Xcode 的 Settings → Accounts 中登录自己的 Apple ID。模拟器不需要签名团队；真机运行需要选择可用的开发团队。
 
@@ -78,7 +78,7 @@ swift test
 bash scripts/test-ios.sh
 ```
 
-GitHub Actions 在 `macos-15` 上运行同类检查，包括核心单元测试、iOS 编译和 UI 测试。UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、截图所在的 `.xcresult` 会作为 Actions artifact 保留 7 天。
+GitHub Actions 在 `macos-26` 上运行同类检查，包括核心单元测试、iOS 编译和 UI 测试。UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、截图所在的 `.xcresult` 会作为 Actions artifact 保留 7 天。
 
 当前状态以仓库 Actions 的实际结果为准。真机通知、签名、文件分享与不同系统设置的体验仍建议按[测试清单](docs/TESTING.md)验证。
 
