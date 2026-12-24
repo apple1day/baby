@@ -32,6 +32,8 @@ open Baby.xcodeproj
 
 项目已提交，可以直接打开，不要求安装 CocoaPods、Homebrew 或 XcodeGen，也没有第三方 Swift 包依赖。
 
+Xcode 工程通过原生 `BabyCore` 静态库目标直接编译核心源码；App 链接这个目标，无需解析 Swift Package 或嵌入动态框架。根目录的 `Package.swift` 独立保留，用于运行同一套核心源码的单元测试。
+
 ### 2. 选择签名与设备
 
 1. 在 Xcode 选择 `Baby` 工程 → `Baby` target → **Signing & Capabilities**。
@@ -56,9 +58,10 @@ open Baby.xcodeproj
 bash scripts/run-ios.sh
 ```
 
-脚本会选择本机可用的 iPhone 模拟器、构建、安装并打开 App。也可以指定已有模拟器的 UDID：
+脚本会选择本机最新可用 iOS runtime 中的 iPhone 模拟器，优先普通 iPhone 17 / Pro，排除 Air，然后构建、安装并打开 App。可通过环境变量限定 runtime，也可以直接指定已有模拟器的 UDID：
 
 ```bash
+BABY_SIMULATOR_OS=26.2 bash scripts/run-ios.sh
 bash scripts/run-ios.sh YOUR_SIMULATOR_UDID
 ```
 
@@ -78,7 +81,9 @@ swift test
 bash scripts/test-ios.sh
 ```
 
-GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、截图所在的 `.xcresult` 会作为 Actions artifact 保留 7 天。
+GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。CI 将 `BABY_SIMULATOR_OS` 固定为 `26.2`，优先普通 iPhone 17 / Pro，避免自动选择 Air。模拟器编译、启动、实际测试是独立步骤：先完成 `build-for-testing`，再限时启动模拟器，最后执行 `test-without-building`。模拟器启动最长等待 300 秒，每项 UI 测试最多运行 180 秒；超时会使检查失败。启动输出中出现 `Data Migration Failed` 时也会停止，保留日志并跳过 UI 测试，不把它视为成功启动。
+
+UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、`.xcresult` 和可选导出的截图附件会作为 Actions artifact 保留 7 天；附件导出失败会明确记录，但不会改变实际测试的通过或失败结果。
 
 当前状态以仓库 Actions 的实际结果为准。真机通知、签名、文件分享与不同系统设置的体验仍建议按[测试清单](docs/TESTING.md)验证。
 
@@ -87,7 +92,9 @@ GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元�
 | 目录 | 内容 |
 | --- | --- |
 | `BabyApp/` | SwiftUI 界面、本地存储、通知和备份交互 |
-| `Sources/BabyCore/` | 日历计算、指南规则、营养统计、数据模型与备份验证 |
+| `Sources/BabyCore/` | 日历计算、指南规则、营养统计、数据模型与备份验证；由 Xcode 静态库和独立 Swift Package 共用 |
+| `Package.swift` | 独立核心模块与 26 个单元测试的 Swift Package 配置 |
+| `Baby.xcodeproj/` | `Baby` App、`BabyCore` 静态库和 `BabyUITests` 三个原生目标 |
 | `Tests/BabyCoreTests/` | 日期边界、营养缺失值、备份校验等核心测试 |
 | `BabyUITests/` | 首次启动、演示、产检保存与重启等界面测试 |
 | `docs/` | 来源、隐私说明和测试步骤 |

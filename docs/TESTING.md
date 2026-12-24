@@ -65,5 +65,5 @@ bash scripts/test-ios.sh
 
 UI 测试首次使用 `--uitesting --demo` 写入独立测试存储；重启测试使用 `--uitesting --preserve-test-data`。这些启动参数不会清除生产存储。
 
-GitHub Actions 中的 `.xcresult` 包含 UI 截图和失败位置，在 Mac 上用 Xcode 打开即可检查。CI 不使用任何签名证书，不生成能直接安装到 iPhone 的签名 IPA。
+GitHub Actions 的 artifact 中，`attachments/` 保存可选导出的 UI 截图等附件，`.xcresult` 保留完整测试结果和失败位置，在 Mac 上用 Xcode 打开即可检查。若结果包尚未生成或附件导出失败，步骤日志会说明原因，实际测试结果仍作为 CI 成败依据。模拟器编译、启动和实际 XCTest 分成独立步骤，可直接判断进度所在。CI 不使用任何签名证书，不生成能直接安装到 iPhone 的签名 IPA。
 

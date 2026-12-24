@@ -114,6 +114,83 @@
 			isa = PBXBuildFile;
 			fileRef = FB17009024DBD19A013C7EF3;
 		};
+		0B75A502ACB1786102B3A30A /* file:core:BackupCodec.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "BackupCodec.swift";
+			path = "BackupCodec.swift";
+			sourceTree = "<group>";
+		};
+		18E2A1058EC0B90EEFC44A82 /* build:core:BackupCodec.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 0B75A502ACB1786102B3A30A;
+		};
+		8E7886E44CC5E002DDCBBAF2 /* file:core:CareRuleCatalog.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CareRuleCatalog.swift";
+			path = "CareRuleCatalog.swift";
+			sourceTree = "<group>";
+		};
+		BED7C489D6D1D7822F746BA2 /* build:core:CareRuleCatalog.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 8E7886E44CC5E002DDCBBAF2;
+		};
+		3188633DAA7FF0D10E8E2BED /* file:core:DemoData.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "DemoData.swift";
+			path = "DemoData.swift";
+			sourceTree = "<group>";
+		};
+		1F3CDB2BA3DBEA2FF0B98701 /* build:core:DemoData.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 3188633DAA7FF0D10E8E2BED;
+		};
+		A945A1B2D1FB1D2A59608F05 /* file:core:LocalDay.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "LocalDay.swift";
+			path = "LocalDay.swift";
+			sourceTree = "<group>";
+		};
+		69351FF2662586885A42C58E /* build:core:LocalDay.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A945A1B2D1FB1D2A59608F05;
+		};
+		9BDEA16A399DE6E71CE02BC5 /* file:core:Models.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Models.swift";
+			path = "Models.swift";
+			sourceTree = "<group>";
+		};
+		1636D02D162D82C0FF5B98D6 /* build:core:Models.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 9BDEA16A399DE6E71CE02BC5;
+		};
+		B9CA30E6806D0B18EFF9FA86 /* file:core:NutritionCalculator.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "NutritionCalculator.swift";
+			path = "NutritionCalculator.swift";
+			sourceTree = "<group>";
+		};
+		1A4974367F607A5A7B70E093 /* build:core:NutritionCalculator.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B9CA30E6806D0B18EFF9FA86;
+		};
+		A74E16E5C268D840E7E021E3 /* file:core:PregnancyCalculator.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "PregnancyCalculator.swift";
+			path = "PregnancyCalculator.swift";
+			sourceTree = "<group>";
+		};
+		ABA9558E2870B140532EA7A0 /* build:core:PregnancyCalculator.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A74E16E5C268D840E7E021E3;
+		};
 		D7221E3CD72D1AD990430DB1 /* file:tests:BabyUITests.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -159,10 +236,28 @@
 			path = BabyUITests.xctest;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		B706B8A7E393D0DC9423A1C5 /* product:core */ = {
+			isa = PBXFileReference;
+			explicitFileType = archive.ar;
+			includeInIndex = 0;
+			path = libBabyCore.a;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		5A39D45BD07A443D2AE915BF /* core:link */ = {
+			isa = PBXBuildFile;
+			fileRef = B706B8A7E393D0DC9423A1C5;
+		};
 		562E12A3099E7E7285B6EED7 /* group:app */ = {
 			isa = PBXGroup;
 			children = ( 76060991C07397FAFC72B7E1 /* file:app:AppStore.swift */, 2640999A7BF1BA547D1E8BAB /* file:app:BabyApp.swift */, FB9FF854BA2986A0CF573D39 /* file:app:NotificationService.swift */, 8B63DB9B7CD3CC28A79BF90A /* file:app:Theme.swift */, 1FE7B1B5701AB458F8F9756C /* file:app:Views/CarePlanView.swift */, 66875BF92AAEDEC47B3FEB8D /* file:app:Views/FeaturesSupport.swift */, 4A39C49E1D047734256B7E24 /* file:app:Views/NutritionView.swift */, 71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */, 29209533FD8738CEDB31EAAE /* file:app:Views/SetupView.swift */, FB17009024DBD19A013C7EF3 /* file:app:Views/TodayView.swift */, 8FC6D6B167985579A5AC6230 /* assets */, 507E77D24BD031DB60B63AE7 /* privacy */, );
 			path = BabyApp;
+			sourceTree = "<group>";
+		};
+		664C34E690B10195CD2F5227 /* group:core */ = {
+			isa = PBXGroup;
+			children = ( 0B75A502ACB1786102B3A30A /* file:core:BackupCodec.swift */, 8E7886E44CC5E002DDCBBAF2 /* file:core:CareRuleCatalog.swift */, 3188633DAA7FF0D10E8E2BED /* file:core:DemoData.swift */, A945A1B2D1FB1D2A59608F05 /* file:core:LocalDay.swift */, 9BDEA16A399DE6E71CE02BC5 /* file:core:Models.swift */, B9CA30E6806D0B18EFF9FA86 /* file:core:NutritionCalculator.swift */, A74E16E5C268D840E7E021E3 /* file:core:PregnancyCalculator.swift */, );
+			name = BabyCore;
+			path = "Sources/BabyCore";
 			sourceTree = "<group>";
 		};
 		E8D17C4992B26EDBA70CDBA9 /* group:tests */ = {
@@ -173,27 +268,14 @@
 		};
 		6E92BBA14131F5486B2EEBBB /* group:products */ = {
 			isa = PBXGroup;
-			children = ( 6D31A159B6F9E9EAD67CED76 /* product:app */, 3AE657C6AF0D9A315046B5A7 /* product:uitests */, );
+			children = ( 6D31A159B6F9E9EAD67CED76 /* product:app */, B706B8A7E393D0DC9423A1C5 /* product:core */, 3AE657C6AF0D9A315046B5A7 /* product:uitests */, );
 			name = Products;
 			sourceTree = "<group>";
 		};
 		45751A61203EBF2DF2701003 /* group:root */ = {
 			isa = PBXGroup;
-			children = ( 562E12A3099E7E7285B6EED7 /* group:app */, E8D17C4992B26EDBA70CDBA9 /* group:tests */, 6E92BBA14131F5486B2EEBBB /* group:products */, );
+			children = ( 562E12A3099E7E7285B6EED7 /* group:app */, 664C34E690B10195CD2F5227 /* group:core */, E8D17C4992B26EDBA70CDBA9 /* group:tests */, 6E92BBA14131F5486B2EEBBB /* group:products */, );
 			sourceTree = "<group>";
-		};
-		9B855C3E7A194A81EAB6E908 /* package:local */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ".";
-		};
-		32D6CE5D8812888723884599 /* package:core */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9B855C3E7A194A81EAB6E908;
-			productName = BabyCore;
-		};
-		3460680B832DF8516709C42E /* package:core:build */ = {
-			isa = PBXBuildFile;
-			productRef = 32D6CE5D8812888723884599;
 		};
 		830212C7EC6530A46A860FA5 /* phase:app:sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -204,13 +286,25 @@
 		E2969F4D9528073A94DD0A3A /* phase:app:frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( 3460680B832DF8516709C42E /* package:core:build */, );
+			files = ( 5A39D45BD07A443D2AE915BF /* core:link */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0AF528086ED726A0F743EC9F /* phase:app:resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = ( 69624A318B200202FB6E6B95 /* assets:build */, ADE174B100E7C661BF65EC09 /* privacy:build */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0883772B0377F9F991AE4EEB /* phase:core:sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( 18E2A1058EC0B90EEFC44A82 /* build:core:BackupCodec.swift */, BED7C489D6D1D7822F746BA2 /* build:core:CareRuleCatalog.swift */, 1F3CDB2BA3DBEA2FF0B98701 /* build:core:DemoData.swift */, 69351FF2662586885A42C58E /* build:core:LocalDay.swift */, 1636D02D162D82C0FF5B98D6 /* build:core:Models.swift */, 1A4974367F607A5A7B70E093 /* build:core:NutritionCalculator.swift */, ABA9558E2870B140532EA7A0 /* build:core:PregnancyCalculator.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9ECECFB3EA48281B922E6282 /* phase:core:frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (  );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F0429C3AA13575D4006BF55E /* phase:tests:sources */ = {
@@ -231,6 +325,18 @@
 			files = (  );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6D0638E3734CE458CEAFC9DE /* app:core:proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 254154610121B5DEB89FDACF;
+			proxyType = 1;
+			remoteGlobalIDString = 6EF858E4233B2D2D48BC6E8D;
+			remoteInfo = BabyCore;
+		};
+		33C5E52FA35A2A236F7C0C72 /* app:core:dependency */ = {
+			isa = PBXTargetDependency;
+			target = 6EF858E4233B2D2D48BC6E8D;
+			targetProxy = 6D0638E3734CE458CEAFC9DE;
+		};
 		D80675862B44F91C93B4EE27 /* test:proxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 254154610121B5DEB89FDACF;
@@ -248,12 +354,22 @@
 			buildConfigurationList = 5AC698C0CF9EE0DA8721588F;
 			buildPhases = ( 830212C7EC6530A46A860FA5 /* phase:app:sources */, E2969F4D9528073A94DD0A3A /* phase:app:frameworks */, 0AF528086ED726A0F743EC9F /* phase:app:resources */, );
 			buildRules = ();
-			dependencies = (  );
+			dependencies = ( 33C5E52FA35A2A236F7C0C72 /* app:core:dependency */, );
 			name = Baby;
-			packageProductDependencies = ( 32D6CE5D8812888723884599 /* package:core */, );
 			productName = Baby;
 			productReference = 6D31A159B6F9E9EAD67CED76;
 			productType = "com.apple.product-type.application";
+		};
+		6EF858E4233B2D2D48BC6E8D /* target:core */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9B98DB3ACCEBF746A603EF20;
+			buildPhases = ( 0883772B0377F9F991AE4EEB /* phase:core:sources */, 9ECECFB3EA48281B922E6282 /* phase:core:frameworks */, );
+			buildRules = ();
+			dependencies = (  );
+			name = BabyCore;
+			productName = BabyCore;
+			productReference = B706B8A7E393D0DC9423A1C5;
+			productType = "com.apple.product-type.library.static";
 		};
 		3BB99EDD40867B08605E5039 /* target:tests */ = {
 			isa = PBXNativeTarget;
@@ -262,7 +378,6 @@
 			buildRules = ();
 			dependencies = ( 24236C112E89EC4B3696CB6C /* test:dependency */, );
 			name = BabyUITests;
-			packageProductDependencies = (  );
 			productName = BabyUITests;
 			productReference = 3AE657C6AF0D9A315046B5A7;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -344,6 +459,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
+				LIBRARY_SEARCH_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -351,6 +467,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -370,6 +487,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
+				LIBRARY_SEARCH_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -377,6 +495,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -384,6 +503,46 @@
 		5AC698C0CF9EE0DA8721588F /* configlist:app */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = ( 7BE7D68981ED8128F4897854 /* config:app:Debug */, C7F25B1873A8C95CB4F195F8 /* config:app:Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5BE0A341A69CB0A2ABABD5EF /* config:core:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				DEFINES_MODULE = YES;
+				EXECUTABLE_PREFIX = lib;
+				MACH_O_TYPE = staticlib;
+				PRODUCT_MODULE_NAME = BabyCore;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		34F39DEDDF0DDC623E364A6D /* config:core:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				DEFINES_MODULE = YES;
+				EXECUTABLE_PREFIX = lib;
+				MACH_O_TYPE = staticlib;
+				PRODUCT_MODULE_NAME = BabyCore;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9B98DB3ACCEBF746A603EF20 /* configlist:core */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = ( 5BE0A341A69CB0A2ABABD5EF /* config:core:Debug */, 34F39DEDDF0DDC623E364A6D /* config:core:Release */, );
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
@@ -429,6 +588,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					174A96E51163538EC5D5A287 = { CreatedOnToolsVersion = 16.0; };
+					6EF858E4233B2D2D48BC6E8D = { CreatedOnToolsVersion = 16.0; };
 					3BB99EDD40867B08605E5039 = { CreatedOnToolsVersion = 16.0; TestTargetID = 174A96E51163538EC5D5A287; };
 				};
 			};
@@ -438,11 +598,10 @@
 			hasScannedForEncodings = 0;
 			knownRegions = ( "zh-Hans", en, Base, );
 			mainGroup = 45751A61203EBF2DF2701003;
-			packageReferences = ( 9B855C3E7A194A81EAB6E908 /* package:local */, );
 			productRefGroup = 6E92BBA14131F5486B2EEBBB;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = ( 174A96E51163538EC5D5A287 /* target:app */, 3BB99EDD40867B08605E5039 /* target:tests */, );
+			targets = ( 174A96E51163538EC5D5A287 /* target:app */, 6EF858E4233B2D2D48BC6E8D /* target:core */, 3BB99EDD40867B08605E5039 /* target:tests */, );
 		};
 	};
 	rootObject = 254154610121B5DEB89FDACF /* project */;

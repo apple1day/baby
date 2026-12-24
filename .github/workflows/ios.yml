@@ -18,6 +18,8 @@ jobs:
     name: Core tests and iPhone UI tests
     runs-on: macos-26-intel
     timeout-minutes: 30
+    env:
+      BABY_SIMULATOR_OS: '26.2'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,13 +50,79 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build | tee build/iphone-build.log
 
-      - name: Build and test iOS app
+      - name: Select iPhone simulator
+        id: simulator
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build
           BABY_SIMULATOR_ID="$(python3 scripts/select_simulator.py)"
-          xcrun simctl bootstatus "$BABY_SIMULATOR_ID" -b
+          printf 'udid=%s\n' "$BABY_SIMULATOR_ID" >> "$GITHUB_OUTPUT"
+          printf 'Selected simulator: %s\n' "$BABY_SIMULATOR_ID"
+
+      - name: Build iOS app and UI tests for simulator
+        timeout-minutes: 12
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Baby.xcodeproj \
+            -scheme Baby \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$BABY_SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build-for-testing | tee build/simulator-build.log
+
+      - name: Boot iPhone simulator
+        timeout-minutes: 6
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY' 2>&1 | tee build/simulator-boot.log
+          import os
+          import re
+          import subprocess
+          import sys
+
+          def emit(output):
+              if isinstance(output, bytes):
+                  output = output.decode("utf-8", errors="replace")
+              if output:
+                  print(output, end="" if output.endswith("\n") else "\n", flush=True)
+              return output or ""
+
+          simulator = os.environ["BABY_SIMULATOR_ID"]
+          print(f"Waiting for simulator {simulator} to boot (maximum 300 seconds).", flush=True)
+          try:
+              result = subprocess.run(["xcrun", "simctl", "bootstatus", simulator, "-b"],
+                                      check=True, timeout=300, stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT, text=True)
+          except subprocess.TimeoutExpired as error:
+              emit(error.output)
+              print("::error::iPhone simulator did not finish booting within 300 seconds.", file=sys.stderr)
+              raise SystemExit(1)
+          except subprocess.CalledProcessError as error:
+              emit(error.stdout)
+              print(f"::error::Simulator boot failed with exit code {error.returncode}.", file=sys.stderr)
+              raise SystemExit(error.returncode)
+          output = emit(result.stdout)
+          if re.search(r"data\s+migration\s+failed", output, flags=re.IGNORECASE):
+              print("::error::Simulator reported Data Migration Failed despite a successful exit code; UI tests will not run.", file=sys.stderr)
+              raise SystemExit(1)
+          PY
+
+      - name: Run iPhone UI tests without rebuilding
+        timeout-minutes: 15
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
           xcodebuild \
             -project Baby.xcodeproj \
             -scheme Baby \
@@ -63,8 +131,30 @@ jobs:
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/BabyUITests.xcresult \
             -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 180 \
             CODE_SIGNING_ALLOWED=NO \
-            test | tee build/xcodebuild.log
+            test-without-building | tee build/xcodebuild.log
+
+      - name: Export XCTest screenshot attachments
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d build/BabyUITests.xcresult ]]; then
+            echo "No XCTest result bundle exists; skipping attachment export."
+            exit 0
+          fi
+          mkdir -p build/attachments
+          if ! xcrun xcresulttool export attachments \
+            --path build/BabyUITests.xcresult \
+            --output-path build/attachments 2>&1 | tee build/attachments-export.log; then
+            echo "::warning::XCTest attachment export failed. The original result bundle and test outcome are retained."
+            exit 1
+          fi
 
       - name: Upload UI test results and logs
         if: always()
@@ -74,6 +164,7 @@ jobs:
           path: |
             build/*.log
             build/*.xcresult
+            build/attachments/
           if-no-files-found: ignore
           retention-days: 7
 

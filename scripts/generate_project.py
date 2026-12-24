@@ -25,9 +25,10 @@ def quoted(value: str) -> str:
 
 def project_contents() -> str:
     app_files = sorted((ROOT / "BabyApp").rglob("*.swift"))
+    core_files = sorted((ROOT / "Sources/BabyCore").rglob("*.swift"))
     test_files = sorted((ROOT / "BabyUITests").rglob("*.swift"))
-    if not app_files or not test_files:
-        raise RuntimeError("App and UI test Swift sources must exist before generating the project.")
+    if not app_files or not core_files or not test_files:
+        raise RuntimeError("App, BabyCore and UI test Swift sources must exist before generating the project.")
 
     objects: list[str] = []
 
@@ -38,9 +39,10 @@ def project_contents() -> str:
     def refs(labels: list[str]) -> str:
         return "( " + " ".join(f"{ident(x)} /* {x} */," for x in labels) + " )"
 
-    app_refs, test_refs, app_build, test_build = [], [], [], []
+    app_refs, core_refs, test_refs, app_build, core_build, test_build = [], [], [], [], [], []
     for category, paths, base, file_refs, build_refs in [
         ("app", app_files, ROOT / "BabyApp", app_refs, app_build),
+        ("core", core_files, ROOT / "Sources/BabyCore", core_refs, core_build),
         ("tests", test_files, ROOT / "BabyUITests", test_refs, test_build),
     ]:
         for path in paths:
@@ -74,26 +76,29 @@ def project_contents() -> str:
         "explicitFileType = wrapper.cfbundle;", "includeInIndex = 0;",
         "path = BabyUITests.xctest;", "sourceTree = BUILT_PRODUCTS_DIR;",
     ])
+    add("product:core", "PBXFileReference", [
+        "explicitFileType = archive.ar;", "includeInIndex = 0;",
+        "path = libBabyCore.a;", "sourceTree = BUILT_PRODUCTS_DIR;",
+    ])
+    add("core:link", "PBXBuildFile", [f"fileRef = {ident('product:core')};"])
 
     add("group:app", "PBXGroup", [f"children = {refs(app_refs + ['assets', 'privacy'])};",
                                    "path = BabyApp;", 'sourceTree = "<group>";'])
+    add("group:core", "PBXGroup", [f"children = {refs(core_refs)};", "name = BabyCore;",
+                                    'path = "Sources/BabyCore";', 'sourceTree = "<group>";'])
     add("group:tests", "PBXGroup", [f"children = {refs(test_refs)};", "path = BabyUITests;",
                                      'sourceTree = "<group>";'])
-    add("group:products", "PBXGroup", [f"children = {refs(['product:app', 'product:uitests'])};",
+    add("group:products", "PBXGroup", [f"children = {refs(['product:app', 'product:core', 'product:uitests'])};",
                                         "name = Products;", 'sourceTree = "<group>";'])
-    add("group:root", "PBXGroup", [f"children = {refs(['group:app', 'group:tests', 'group:products'])};",
+    add("group:root", "PBXGroup", [f"children = {refs(['group:app', 'group:core', 'group:tests', 'group:products'])};",
                                     'sourceTree = "<group>";'])
-
-    add("package:local", "XCLocalSwiftPackageReference", ['relativePath = ".";'])
-    add("package:core", "XCSwiftPackageProductDependency", [
-        f"package = {ident('package:local')};", "productName = BabyCore;",
-    ])
-    add("package:core:build", "PBXBuildFile", [f"productRef = {ident('package:core')};"])
 
     for key, isa, files in [
         ("phase:app:sources", "PBXSourcesBuildPhase", app_build),
-        ("phase:app:frameworks", "PBXFrameworksBuildPhase", ["package:core:build"]),
+        ("phase:app:frameworks", "PBXFrameworksBuildPhase", ["core:link"]),
         ("phase:app:resources", "PBXResourcesBuildPhase", ["assets:build", "privacy:build"]),
+        ("phase:core:sources", "PBXSourcesBuildPhase", core_build),
+        ("phase:core:frameworks", "PBXFrameworksBuildPhase", []),
         ("phase:tests:sources", "PBXSourcesBuildPhase", test_build),
         ("phase:tests:frameworks", "PBXFrameworksBuildPhase", []),
         ("phase:tests:resources", "PBXResourcesBuildPhase", []),
@@ -101,25 +106,28 @@ def project_contents() -> str:
         add(key, isa, ["buildActionMask = 2147483647;", f"files = {refs(files)};",
                        "runOnlyForDeploymentPostprocessing = 0;"])
 
-    add("test:proxy", "PBXContainerItemProxy", [
-        f"containerPortal = {ident('project')};", "proxyType = 1;",
-        f"remoteGlobalIDString = {ident('target:app')};", "remoteInfo = Baby;",
-    ])
-    add("test:dependency", "PBXTargetDependency", [
-        f"target = {ident('target:app')};", f"targetProxy = {ident('test:proxy')};",
-    ])
+    for key, target, name in [("app:core", "core", "BabyCore"), ("test", "app", "Baby")]:
+        add(f"{key}:proxy", "PBXContainerItemProxy", [
+            f"containerPortal = {ident('project')};", "proxyType = 1;",
+            f"remoteGlobalIDString = {ident(f'target:{target}')};", f"remoteInfo = {name};",
+        ])
+        add(f"{key}:dependency", "PBXTargetDependency", [
+            f"target = {ident(f'target:{target}')};", f"targetProxy = {ident(f'{key}:proxy')};",
+        ])
 
-    for key, name, product_type, product, phases, dependencies, packages in [
+    for key, name, product_type, product, phases, dependencies in [
         ("app", "Baby", "com.apple.product-type.application", "product:app",
-         ["phase:app:sources", "phase:app:frameworks", "phase:app:resources"], [], ["package:core"]),
+         ["phase:app:sources", "phase:app:frameworks", "phase:app:resources"], ["app:core:dependency"]),
+        ("core", "BabyCore", "com.apple.product-type.library.static", "product:core",
+         ["phase:core:sources", "phase:core:frameworks"], []),
         ("tests", "BabyUITests", "com.apple.product-type.bundle.ui-testing", "product:uitests",
-         ["phase:tests:sources", "phase:tests:frameworks", "phase:tests:resources"], ["test:dependency"], []),
+         ["phase:tests:sources", "phase:tests:frameworks", "phase:tests:resources"], ["test:dependency"]),
     ]:
         add(f"target:{key}", "PBXNativeTarget", [
             f"buildConfigurationList = {ident(f'configlist:{key}')};",
             f"buildPhases = {refs(phases)};", "buildRules = ();",
             f"dependencies = {refs(dependencies)};", f"name = {name};",
-            f"packageProductDependencies = {refs(packages)};", f"productName = {name};",
+            f"productName = {name};",
             f"productReference = {ident(product)};", f"productType = {quoted(product_type)};",
         ])
 
@@ -148,6 +156,19 @@ def project_contents() -> str:
         "PRODUCT_NAME": '"$(TARGET_NAME)"', "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"',
         "SUPPORTS_MACCATALYST": "NO", "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES", "TARGETED_DEVICE_FAMILY": "1",
+        "SWIFT_INCLUDE_PATHS": '( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", )',
+        "LIBRARY_SEARCH_PATHS": '( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", )',
+    }
+    # Xcode consumes the same sources as Package.swift through a native target.
+    # Keeping it out of Xcode's package graph also avoids package-resolution work
+    # between the device build and simulator test invocations in CI.
+    core_settings = {
+        "CODE_SIGNING_ALLOWED": "NO", "DEFINES_MODULE": "YES",
+        "EXECUTABLE_PREFIX": "lib", "MACH_O_TYPE": "staticlib",
+        "PRODUCT_MODULE_NAME": "BabyCore", "PRODUCT_NAME": '"$(TARGET_NAME)"',
+        "SKIP_INSTALL": "YES", "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"',
+        "SUPPORTS_MACCATALYST": "NO", "SWIFT_INSTALL_OBJC_HEADER": "NO",
+        "TARGETED_DEVICE_FAMILY": "1",
     }
     tests_settings = {
         "CODE_SIGN_STYLE": "Automatic", "GENERATE_INFOPLIST_FILE": "YES",
@@ -157,7 +178,8 @@ def project_contents() -> str:
         "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"',
     }
 
-    for category, settings in [("project", common), ("app", app_settings), ("tests", tests_settings)]:
+    for category, settings in [("project", common), ("app", app_settings),
+                               ("core", core_settings), ("tests", tests_settings)]:
         labels = []
         for configuration in ["Debug", "Release"]:
             values = dict(settings)
@@ -186,15 +208,16 @@ def project_contents() -> str:
                   "\t\t\t\tLastSwiftUpdateCheck = 1600;\n\t\t\t\tLastUpgradeCheck = 1600;\n"
                   "\t\t\t\tTargetAttributes = {\n"
                   f"\t\t\t\t\t{ident('target:app')} = {{ CreatedOnToolsVersion = 16.0; }};\n"
+                  f"\t\t\t\t\t{ident('target:core')} = {{ CreatedOnToolsVersion = 16.0; }};\n"
                   f"\t\t\t\t\t{ident('target:tests')} = {{ CreatedOnToolsVersion = 16.0; TestTargetID = {ident('target:app')}; }};\n"
                   "\t\t\t\t};\n\t\t\t};")
     add("project", "PBXProject", [
         attributes, f"buildConfigurationList = {ident('configlist:project')};",
         'compatibilityVersion = "Xcode 14.0";', "developmentRegion = zh-Hans;",
         "hasScannedForEncodings = 0;", 'knownRegions = ( "zh-Hans", en, Base, );',
-        f"mainGroup = {ident('group:root')};", f"packageReferences = {refs(['package:local'])};",
+        f"mainGroup = {ident('group:root')};",
         f"productRefGroup = {ident('group:products')};", 'projectDirPath = "";', 'projectRoot = "";',
-        f"targets = {refs(['target:app', 'target:tests'])};",
+        f"targets = {refs(['target:app', 'target:core', 'target:tests'])};",
     ])
 
     return ("// !$*UTF8*$!\n{\n\tarchiveVersion = 1;\n\tclasses = {};\n\tobjectVersion = 56;\n"
@@ -207,11 +230,13 @@ def scheme_contents() -> str:
         return (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{ident(key)}" '
                 f'BuildableName="{product}" BlueprintName="{name}" ReferencedContainer="container:Baby.xcodeproj"/>')
     app = reference("target:app", "Baby", "Baby.app")
+    core = reference("target:core", "BabyCore", "libBabyCore.a")
     tests = reference("target:tests", "BabyUITests", "BabyUITests.xctest")
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="1600" version="1.3">
   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
     <BuildActionEntries>
+      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{core}</BuildActionEntry>
       <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{app}</BuildActionEntry>
       <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">{tests}</BuildActionEntry>
     </BuildActionEntries>
