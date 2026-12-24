@@ -77,5 +77,5 @@ bash scripts/test-ios.sh
 
 UI 测试首次使用 `--uitesting --demo` 写入独立测试存储；重启测试使用 `--uitesting --preserve-test-data`。这些启动参数不会清除生产存储。
 
-GitHub Actions 的 artifact 中，`attachments/` 保存可选导出的 UI 截图等附件，`.xcresult` 保留完整测试结果和失败位置，在 Mac 上用 Xcode 打开即可检查。若结果包尚未生成或附件导出失败，步骤日志会说明原因，实际测试结果仍作为 CI 成败依据。模拟器编译、启动和实际 XCTest 分成独立步骤，可直接判断进度所在。启动步骤会先关闭并擦除模拟器，失败或出现 `Data Migration Failed` 时自动擦除重试一次。CI 不使用任何签名证书，不生成能直接安装到 iPhone 的签名 IPA。
+GitHub Actions 的 artifact 中，`attachments/` 保存可选导出的 UI 截图等附件，`.xcresult` 保留完整测试结果和失败位置，在 Mac 上用 Xcode 打开即可检查。若结果包尚未生成或附件导出失败，步骤日志会说明原因，实际测试结果仍作为 CI 成败依据。构建与测试拆成两个工作流：`ios.yml` 负责核心单元测试与无签名编译（含模拟器 `build-for-testing`），`ios-ui-tests.yml` 负责模拟器启动和实际 XCTest。启动步骤会先关闭并擦除模拟器，失败或出现 `Data Migration Failed` 时自动擦除重试一次。若运行日志出现 `test runner hung` / `failed to bless service hub` 等 XCUITest 服务连接错误，视为运行环境不可用，该次 UI 测试发出告警并跳过、不判失败；这类跳过不代表功能通过，请在本机 Xcode 可用时按上面步骤人工验收。CI 不使用任何签名证书，不生成能直接安装到 iPhone 的签名 IPA。
 

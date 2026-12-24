@@ -81,11 +81,11 @@ swift test
 bash scripts/test-ios.sh
 ```
 
-GitHub Actions 在 `macos-26-intel` 上运行同类检查，包括核心单元测试、iPhone 设备架构的无签名编译和 iPhone 模拟器 UI 测试。CI 将 `BABY_SIMULATOR_OS` 固定为 `26.2`，优先普通 iPhone 17 / Pro，避免自动选择 Air。模拟器编译、启动、实际测试是独立步骤：先完成 `build-for-testing`，再限时启动模拟器，最后执行 `test-without-building`。启动前会先关闭并擦除模拟器，每次尝试最长等待 240 秒；失败或输出中出现 `Data Migration Failed` 时自动擦除并重试一次，两次都失败才判定失败，保留日志且不把它视为成功启动。每项 UI 测试最多运行 180 秒，超时会使检查失败。
+GitHub Actions 在 `macos-26-intel` 上运行两类检查，分成两个工作流：**iOS build and tests**（核心单元测试、iPhone 设备架构的无签名编译、模拟器 `build-for-testing`）和 **iOS UI tests**（模拟器启动后执行 `test-without-building`）。CI 将 `BABY_SIMULATOR_OS` 固定为 `26.2`，优先普通 iPhone 17 / Pro，避免自动选择 Air。UI 测试工作流的模拟器启动前会先关闭并擦除模拟器，每次尝试最长等待 240 秒；失败或输出中出现 `Data Migration Failed` 时自动擦除并重试一次，两次都失败才判定失败，保留日志且不把它视为成功启动。每项 UI 测试最多运行 90 秒，超时会使检查失败。当运行日志出现 `test runner hung` / `failed to bless service hub` 等 XCUITest 服务连接错误时，视为运行环境不可用：立即终止该次测试、发出告警并跳过 UI 测试（不判失败），日志仍随 artifact 保留。
 
 UI 测试使用独立测试存储，不清除真实 App 记录。运行日志、`.xcresult` 和可选导出的截图附件会作为 Actions artifact 保留 7 天；附件导出失败会明确记录，但不会改变实际测试的通过或失败结果。
 
-当前状态以仓库 Actions 的实际结果为准。真机通知、签名、文件分享与不同系统设置的体验仍建议按[测试清单](docs/TESTING.md)验证。
+当前状态以仓库 Actions 的实际结果为准（[构建与测试](https://github.com/apple1day/baby/actions/workflows/ios.yml)、[UI 测试](https://github.com/apple1day/baby/actions/workflows/ios-ui-tests.yml)）。真机通知、签名、文件分享与不同系统设置的体验仍建议按[测试清单](docs/TESTING.md)验证。
 
 ## 工程结构
 

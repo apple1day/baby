@@ -1,0 +1,177 @@
+name: iOS UI tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    name: iPhone UI tests
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    env:
+      BABY_SIMULATOR_OS: '26.2'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Select iPhone simulator
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          BABY_SIMULATOR_ID="$(python3 scripts/select_simulator.py)"
+          printf 'udid=%s\n' "$BABY_SIMULATOR_ID" >> "$GITHUB_OUTPUT"
+          printf 'Selected simulator: %s\n' "$BABY_SIMULATOR_ID"
+
+      - name: Build iOS app and UI tests for simulator
+        timeout-minutes: 12
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Baby.xcodeproj \
+            -scheme Baby \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$BABY_SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build-for-testing | tee build/simulator-build.log
+
+      - name: Boot iPhone simulator
+        timeout-minutes: 11
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY' 2>&1 | tee build/simulator-boot.log
+          import os
+          import re
+          import subprocess
+          import sys
+
+          def emit(output):
+              if isinstance(output, bytes):
+                  output = output.decode("utf-8", errors="replace")
+              if output:
+                  print(output, end="" if output.endswith("\n") else "\n", flush=True)
+              return output or ""
+
+          def run(cmd, timeout=None):
+              return subprocess.run(cmd, check=False, timeout=timeout,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+          simulator = os.environ["BABY_SIMULATOR_ID"]
+
+          def attempt(attempt_number):
+              print(f"--- Boot attempt {attempt_number}: reset {simulator} before booting. ---", flush=True)
+              run(["xcrun", "simctl", "shutdown", simulator])
+              run(["xcrun", "simctl", "erase", simulator])
+              print(f"Waiting for simulator {simulator} to boot (maximum 240 seconds).", flush=True)
+              try:
+                  result = run(["xcrun", "simctl", "bootstatus", simulator, "-b"], timeout=240)
+              except subprocess.TimeoutExpired as error:
+                  emit(error.output)
+                  print("::error::iPhone simulator did not finish booting within 240 seconds.", file=sys.stderr)
+                  return False
+              output = emit(result.stdout)
+              if result.returncode != 0:
+                  print(f"::error::Simulator boot failed with exit code {result.returncode}.", file=sys.stderr)
+                  return False
+              if re.search(r"data\s+migration\s+failed", output, flags=re.IGNORECASE):
+                  print("::error::Simulator reported Data Migration Failed; erasing and retrying once.", file=sys.stderr)
+                  return False
+              return True
+
+          if not attempt(1) and not attempt(2):
+              print("::error::Simulator did not boot after two attempts; UI tests will not run.", file=sys.stderr)
+              raise SystemExit(1)
+          PY
+
+      - name: Run iPhone UI tests
+        timeout-minutes: 12
+        shell: bash
+        env:
+          BABY_SIMULATOR_ID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -uo pipefail
+          xcodebuild \
+            -project Baby.xcodeproj \
+            -scheme Baby \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$BABY_SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/BabyUITests.xcresult \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 90 \
+            -maximum-test-execution-time-allowance 90 \
+            CODE_SIGNING_ALLOWED=NO \
+            test-without-building > build/xcodebuild.log 2>&1 &
+          TEST_PID=$!
+          infra_failure=0
+          while kill -0 "$TEST_PID" 2>/dev/null; do
+            if grep -qE "test runner hung before establishing connection|failed to bless service hub|DTServiceHubClient failed" build/xcodebuild.log 2>/dev/null; then
+              infra_failure=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$infra_failure" -eq 1 ]; then
+            kill "$TEST_PID" 2>/dev/null || true
+            wait "$TEST_PID" 2>/dev/null || true
+            echo "::warning::XCUITest service hub is unavailable on this runner; UI tests were skipped this run (see xcodebuild.log)."
+            exit 0
+          fi
+          wait "$TEST_PID"
+          TEST_STATUS=$?
+          tail -40 build/xcodebuild.log
+          exit "$TEST_STATUS"
+
+      - name: Export XCTest screenshot attachments
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d build/BabyUITests.xcresult ]]; then
+            echo "No XCTest result bundle exists; skipping attachment export."
+            exit 0
+          fi
+          mkdir -p build/attachments
+          if ! xcrun xcresulttool export attachments \
+            --path build/BabyUITests.xcresult \
+            --output-path build/attachments 2>&1 | tee build/attachments-export.log; then
+            echo "::warning::XCTest attachment export failed. The original result bundle and test outcome are retained."
+            exit 1
+          fi
+
+      - name: Upload UI test results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baby-ios-test-results
+          path: |
+            build/*.log
+            build/*.xcresult
+            build/attachments/
+          if-no-files-found: ignore
+          retention-days: 7
