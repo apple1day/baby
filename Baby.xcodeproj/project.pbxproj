@@ -1,0 +1,449 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		76060991C07397FAFC72B7E1 /* file:app:AppStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "AppStore.swift";
+			path = "AppStore.swift";
+			sourceTree = "<group>";
+		};
+		A7228FE6289BCE2E6E9021AB /* build:app:AppStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 76060991C07397FAFC72B7E1;
+		};
+		2640999A7BF1BA547D1E8BAB /* file:app:BabyApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "BabyApp.swift";
+			path = "BabyApp.swift";
+			sourceTree = "<group>";
+		};
+		8B252A40E3AE2B33EBD14305 /* build:app:BabyApp.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 2640999A7BF1BA547D1E8BAB;
+		};
+		FB9FF854BA2986A0CF573D39 /* file:app:NotificationService.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "NotificationService.swift";
+			path = "NotificationService.swift";
+			sourceTree = "<group>";
+		};
+		E03B642FA867EB9592E9198D /* build:app:NotificationService.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = FB9FF854BA2986A0CF573D39;
+		};
+		8B63DB9B7CD3CC28A79BF90A /* file:app:Theme.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Theme.swift";
+			path = "Theme.swift";
+			sourceTree = "<group>";
+		};
+		59586ADC99A14BD189D29777 /* build:app:Theme.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 8B63DB9B7CD3CC28A79BF90A;
+		};
+		1FE7B1B5701AB458F8F9756C /* file:app:Views/CarePlanView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CarePlanView.swift";
+			path = "Views/CarePlanView.swift";
+			sourceTree = "<group>";
+		};
+		7E5ECA749DAA554FE2A9A7B5 /* build:app:Views/CarePlanView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 1FE7B1B5701AB458F8F9756C;
+		};
+		66875BF92AAEDEC47B3FEB8D /* file:app:Views/FeaturesSupport.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "FeaturesSupport.swift";
+			path = "Views/FeaturesSupport.swift";
+			sourceTree = "<group>";
+		};
+		6148BD398C690E6D7AE33B16 /* build:app:Views/FeaturesSupport.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 66875BF92AAEDEC47B3FEB8D;
+		};
+		4A39C49E1D047734256B7E24 /* file:app:Views/NutritionView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "NutritionView.swift";
+			path = "Views/NutritionView.swift";
+			sourceTree = "<group>";
+		};
+		6716FED530C046D2EF3C8EC0 /* build:app:Views/NutritionView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 4A39C49E1D047734256B7E24;
+		};
+		71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "SettingsView.swift";
+			path = "Views/SettingsView.swift";
+			sourceTree = "<group>";
+		};
+		97A57DE98A78F590EAF349EB /* build:app:Views/SettingsView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 71AE86C5FB029BD5E55D5C5E;
+		};
+		29209533FD8738CEDB31EAAE /* file:app:Views/SetupView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "SetupView.swift";
+			path = "Views/SetupView.swift";
+			sourceTree = "<group>";
+		};
+		3433F1D689C14CDB285EF92A /* build:app:Views/SetupView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 29209533FD8738CEDB31EAAE;
+		};
+		FB17009024DBD19A013C7EF3 /* file:app:Views/TodayView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "TodayView.swift";
+			path = "Views/TodayView.swift";
+			sourceTree = "<group>";
+		};
+		30E70AE85EACBBF7F74294AC /* build:app:Views/TodayView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = FB17009024DBD19A013C7EF3;
+		};
+		D7221E3CD72D1AD990430DB1 /* file:tests:BabyUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "BabyUITests.swift";
+			path = "BabyUITests.swift";
+			sourceTree = "<group>";
+		};
+		BD91583D805D8E340FB78A3C /* build:tests:BabyUITests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = D7221E3CD72D1AD990430DB1;
+		};
+		8FC6D6B167985579A5AC6230 /* assets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = "Resources/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		69624A318B200202FB6E6B95 /* assets:build */ = {
+			isa = PBXBuildFile;
+			fileRef = 8FC6D6B167985579A5AC6230;
+		};
+		507E77D24BD031DB60B63AE7 /* privacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = "Resources/PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+		};
+		ADE174B100E7C661BF65EC09 /* privacy:build */ = {
+			isa = PBXBuildFile;
+			fileRef = 507E77D24BD031DB60B63AE7;
+		};
+		6D31A159B6F9E9EAD67CED76 /* product:app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Baby.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		3AE657C6AF0D9A315046B5A7 /* product:uitests */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BabyUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		562E12A3099E7E7285B6EED7 /* group:app */ = {
+			isa = PBXGroup;
+			children = ( 76060991C07397FAFC72B7E1 /* file:app:AppStore.swift */, 2640999A7BF1BA547D1E8BAB /* file:app:BabyApp.swift */, FB9FF854BA2986A0CF573D39 /* file:app:NotificationService.swift */, 8B63DB9B7CD3CC28A79BF90A /* file:app:Theme.swift */, 1FE7B1B5701AB458F8F9756C /* file:app:Views/CarePlanView.swift */, 66875BF92AAEDEC47B3FEB8D /* file:app:Views/FeaturesSupport.swift */, 4A39C49E1D047734256B7E24 /* file:app:Views/NutritionView.swift */, 71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */, 29209533FD8738CEDB31EAAE /* file:app:Views/SetupView.swift */, FB17009024DBD19A013C7EF3 /* file:app:Views/TodayView.swift */, 8FC6D6B167985579A5AC6230 /* assets */, 507E77D24BD031DB60B63AE7 /* privacy */, );
+			path = BabyApp;
+			sourceTree = "<group>";
+		};
+		E8D17C4992B26EDBA70CDBA9 /* group:tests */ = {
+			isa = PBXGroup;
+			children = ( D7221E3CD72D1AD990430DB1 /* file:tests:BabyUITests.swift */, );
+			path = BabyUITests;
+			sourceTree = "<group>";
+		};
+		6E92BBA14131F5486B2EEBBB /* group:products */ = {
+			isa = PBXGroup;
+			children = ( 6D31A159B6F9E9EAD67CED76 /* product:app */, 3AE657C6AF0D9A315046B5A7 /* product:uitests */, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		45751A61203EBF2DF2701003 /* group:root */ = {
+			isa = PBXGroup;
+			children = ( 562E12A3099E7E7285B6EED7 /* group:app */, E8D17C4992B26EDBA70CDBA9 /* group:tests */, 6E92BBA14131F5486B2EEBBB /* group:products */, );
+			sourceTree = "<group>";
+		};
+		9B855C3E7A194A81EAB6E908 /* package:local */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ".";
+		};
+		32D6CE5D8812888723884599 /* package:core */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9B855C3E7A194A81EAB6E908;
+			productName = BabyCore;
+		};
+		3460680B832DF8516709C42E /* package:core:build */ = {
+			isa = PBXBuildFile;
+			productRef = 32D6CE5D8812888723884599;
+		};
+		830212C7EC6530A46A860FA5 /* phase:app:sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( A7228FE6289BCE2E6E9021AB /* build:app:AppStore.swift */, 8B252A40E3AE2B33EBD14305 /* build:app:BabyApp.swift */, E03B642FA867EB9592E9198D /* build:app:NotificationService.swift */, 59586ADC99A14BD189D29777 /* build:app:Theme.swift */, 7E5ECA749DAA554FE2A9A7B5 /* build:app:Views/CarePlanView.swift */, 6148BD398C690E6D7AE33B16 /* build:app:Views/FeaturesSupport.swift */, 6716FED530C046D2EF3C8EC0 /* build:app:Views/NutritionView.swift */, 97A57DE98A78F590EAF349EB /* build:app:Views/SettingsView.swift */, 3433F1D689C14CDB285EF92A /* build:app:Views/SetupView.swift */, 30E70AE85EACBBF7F74294AC /* build:app:Views/TodayView.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2969F4D9528073A94DD0A3A /* phase:app:frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( 3460680B832DF8516709C42E /* package:core:build */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0AF528086ED726A0F743EC9F /* phase:app:resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( 69624A318B200202FB6E6B95 /* assets:build */, ADE174B100E7C661BF65EC09 /* privacy:build */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0429C3AA13575D4006BF55E /* phase:tests:sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( BD91583D805D8E340FB78A3C /* build:tests:BabyUITests.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A682191830243209D07FF000 /* phase:tests:frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (  );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E795F73E4F8B3D53460512E4 /* phase:tests:resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (  );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D80675862B44F91C93B4EE27 /* test:proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 254154610121B5DEB89FDACF;
+			proxyType = 1;
+			remoteGlobalIDString = 174A96E51163538EC5D5A287;
+			remoteInfo = Baby;
+		};
+		24236C112E89EC4B3696CB6C /* test:dependency */ = {
+			isa = PBXTargetDependency;
+			target = 174A96E51163538EC5D5A287;
+			targetProxy = D80675862B44F91C93B4EE27;
+		};
+		174A96E51163538EC5D5A287 /* target:app */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5AC698C0CF9EE0DA8721588F;
+			buildPhases = ( 830212C7EC6530A46A860FA5 /* phase:app:sources */, E2969F4D9528073A94DD0A3A /* phase:app:frameworks */, 0AF528086ED726A0F743EC9F /* phase:app:resources */, );
+			buildRules = ();
+			dependencies = (  );
+			name = Baby;
+			packageProductDependencies = ( 32D6CE5D8812888723884599 /* package:core */, );
+			productName = Baby;
+			productReference = 6D31A159B6F9E9EAD67CED76;
+			productType = "com.apple.product-type.application";
+		};
+		3BB99EDD40867B08605E5039 /* target:tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16B8228C5DB0D84CC28E15AB;
+			buildPhases = ( F0429C3AA13575D4006BF55E /* phase:tests:sources */, A682191830243209D07FF000 /* phase:tests:frameworks */, E795F73E4F8B3D53460512E4 /* phase:tests:resources */, );
+			buildRules = ();
+			dependencies = ( 24236C112E89EC4B3696CB6C /* test:dependency */, );
+			name = BabyUITests;
+			packageProductDependencies = (  );
+			productName = BabyUITests;
+			productReference = 3AE657C6AF0D9A315046B5A7;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A19B9C5A9E24F9482566AEE3 /* config:project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_PREPROCESSOR_DEFINITIONS = ( "DEBUG=1", "$(inherited)", );
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_COMPILATION_MODE = singlefile;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2DB2DAC8C0C066CF154032AD /* config:project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C40A68E2185F9F88CD29C470 /* configlist:project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = ( A19B9C5A9E24F9482566AEE3 /* config:project:Debug */, 2DB2DAC8C0C066CF154032AD /* config:project:Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7BE7D68981ED8128F4897854 /* config:app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "小芽";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C7F25B1873A8C95CB4F195F8 /* config:app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "小芽";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5AC698C0CF9EE0DA8721588F /* configlist:app */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = ( 7BE7D68981ED8128F4897854 /* config:app:Debug */, C7F25B1873A8C95CB4F195F8 /* config:app:Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		65DE7C80986F40E11C844FDD /* config:tests:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Baby;
+			};
+			name = Debug;
+		};
+		0AEDC50A7076D0FA77CD6D59 /* config:tests:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Baby;
+			};
+			name = Release;
+		};
+		16B8228C5DB0D84CC28E15AB /* configlist:tests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = ( 65DE7C80986F40E11C844FDD /* config:tests:Debug */, 0AEDC50A7076D0FA77CD6D59 /* config:tests:Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		254154610121B5DEB89FDACF /* project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					174A96E51163538EC5D5A287 = { CreatedOnToolsVersion = 16.0; };
+					3BB99EDD40867B08605E5039 = { CreatedOnToolsVersion = 16.0; TestTargetID = 174A96E51163538EC5D5A287; };
+				};
+			};
+			buildConfigurationList = C40A68E2185F9F88CD29C470;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh-Hans;
+			hasScannedForEncodings = 0;
+			knownRegions = ( "zh-Hans", en, Base, );
+			mainGroup = 45751A61203EBF2DF2701003;
+			packageReferences = ( 9B855C3E7A194A81EAB6E908 /* package:local */, );
+			productRefGroup = 6E92BBA14131F5486B2EEBBB;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = ( 174A96E51163538EC5D5A287 /* target:app */, 3BB99EDD40867B08605E5039 /* target:tests */, );
+		};
+	};
+	rootObject = 254154610121B5DEB89FDACF /* project */;
+}

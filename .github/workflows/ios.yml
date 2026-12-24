@@ -1,0 +1,65 @@
+name: iOS build and tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Core tests and iPhone UI tests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          python3 --version
+
+      - name: Check Xcode project includes current sources
+        run: python3 scripts/generate_project.py --check
+
+      - name: Run Swift package unit tests
+        run: swift test
+
+      - name: Build and test iOS app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          BABY_SIMULATOR_ID="$(python3 scripts/select_simulator.py)"
+          xcrun simctl bootstatus "$BABY_SIMULATOR_ID" -b
+          xcodebuild \
+            -project Baby.xcodeproj \
+            -scheme Baby \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$BABY_SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/BabyUITests.xcresult \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            test | tee build/xcodebuild.log
+
+      - name: Upload UI test results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baby-ios-test-results
+          path: |
+            build/*.log
+            build/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
