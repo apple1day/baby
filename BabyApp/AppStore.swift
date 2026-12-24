@@ -127,6 +127,23 @@ final class AppStore: ObservableObject {
         commit(next)
     }
 
+    func addRecipe(_ recipe: Recipe) {
+        var next = data
+        if let index = next.recipes.firstIndex(where: { $0.id == recipe.id }) {
+            next.recipes[index] = recipe
+        } else {
+            next.recipes.append(recipe)
+        }
+        commit(next)
+    }
+
+    func deleteRecipe(id: UUID) {
+        var next = data
+        next.recipes.removeAll { $0.id == id }
+        // Intake records retain their own per-serving snapshots.
+        commit(next)
+    }
+
     func addIntake(_ entry: IntakeEntry) {
         var next = data
         if let index = next.intakes.firstIndex(where: { $0.id == entry.id }) {

@@ -81,6 +81,17 @@
 			isa = PBXBuildFile;
 			fileRef = 4A39C49E1D047734256B7E24;
 		};
+		D451A534445D7457456EE2B5 /* file:app:Views/RecipeViews.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "RecipeViews.swift";
+			path = "Views/RecipeViews.swift";
+			sourceTree = "<group>";
+		};
+		1ED8AB99C2B10365CA4A38E9 /* build:app:Views/RecipeViews.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = D451A534445D7457456EE2B5;
+		};
 		71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -191,6 +202,17 @@
 			isa = PBXBuildFile;
 			fileRef = A74E16E5C268D840E7E021E3;
 		};
+		EA182AB73A00D0E6B9D0761C /* file:core:Recipe.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "Recipe.swift";
+			path = "Recipe.swift";
+			sourceTree = "<group>";
+		};
+		04020064FADAB73398F1037B /* build:core:Recipe.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = EA182AB73A00D0E6B9D0761C;
+		};
 		D7221E3CD72D1AD990430DB1 /* file:tests:BabyUITests.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -249,13 +271,13 @@
 		};
 		562E12A3099E7E7285B6EED7 /* group:app */ = {
 			isa = PBXGroup;
-			children = ( 76060991C07397FAFC72B7E1 /* file:app:AppStore.swift */, 2640999A7BF1BA547D1E8BAB /* file:app:BabyApp.swift */, FB9FF854BA2986A0CF573D39 /* file:app:NotificationService.swift */, 8B63DB9B7CD3CC28A79BF90A /* file:app:Theme.swift */, 1FE7B1B5701AB458F8F9756C /* file:app:Views/CarePlanView.swift */, 66875BF92AAEDEC47B3FEB8D /* file:app:Views/FeaturesSupport.swift */, 4A39C49E1D047734256B7E24 /* file:app:Views/NutritionView.swift */, 71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */, 29209533FD8738CEDB31EAAE /* file:app:Views/SetupView.swift */, FB17009024DBD19A013C7EF3 /* file:app:Views/TodayView.swift */, 8FC6D6B167985579A5AC6230 /* assets */, 507E77D24BD031DB60B63AE7 /* privacy */, );
+			children = ( 76060991C07397FAFC72B7E1 /* file:app:AppStore.swift */, 2640999A7BF1BA547D1E8BAB /* file:app:BabyApp.swift */, FB9FF854BA2986A0CF573D39 /* file:app:NotificationService.swift */, 8B63DB9B7CD3CC28A79BF90A /* file:app:Theme.swift */, 1FE7B1B5701AB458F8F9756C /* file:app:Views/CarePlanView.swift */, 66875BF92AAEDEC47B3FEB8D /* file:app:Views/FeaturesSupport.swift */, 4A39C49E1D047734256B7E24 /* file:app:Views/NutritionView.swift */, D451A534445D7457456EE2B5 /* file:app:Views/RecipeViews.swift */, 71AE86C5FB029BD5E55D5C5E /* file:app:Views/SettingsView.swift */, 29209533FD8738CEDB31EAAE /* file:app:Views/SetupView.swift */, FB17009024DBD19A013C7EF3 /* file:app:Views/TodayView.swift */, 8FC6D6B167985579A5AC6230 /* assets */, 507E77D24BD031DB60B63AE7 /* privacy */, );
 			path = BabyApp;
 			sourceTree = "<group>";
 		};
 		664C34E690B10195CD2F5227 /* group:core */ = {
 			isa = PBXGroup;
-			children = ( 0B75A502ACB1786102B3A30A /* file:core:BackupCodec.swift */, 8E7886E44CC5E002DDCBBAF2 /* file:core:CareRuleCatalog.swift */, 3188633DAA7FF0D10E8E2BED /* file:core:DemoData.swift */, A945A1B2D1FB1D2A59608F05 /* file:core:LocalDay.swift */, 9BDEA16A399DE6E71CE02BC5 /* file:core:Models.swift */, B9CA30E6806D0B18EFF9FA86 /* file:core:NutritionCalculator.swift */, A74E16E5C268D840E7E021E3 /* file:core:PregnancyCalculator.swift */, );
+			children = ( 0B75A502ACB1786102B3A30A /* file:core:BackupCodec.swift */, 8E7886E44CC5E002DDCBBAF2 /* file:core:CareRuleCatalog.swift */, 3188633DAA7FF0D10E8E2BED /* file:core:DemoData.swift */, A945A1B2D1FB1D2A59608F05 /* file:core:LocalDay.swift */, 9BDEA16A399DE6E71CE02BC5 /* file:core:Models.swift */, B9CA30E6806D0B18EFF9FA86 /* file:core:NutritionCalculator.swift */, A74E16E5C268D840E7E021E3 /* file:core:PregnancyCalculator.swift */, EA182AB73A00D0E6B9D0761C /* file:core:Recipe.swift */, );
 			name = BabyCore;
 			path = "Sources/BabyCore";
 			sourceTree = "<group>";
@@ -280,7 +302,7 @@
 		830212C7EC6530A46A860FA5 /* phase:app:sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( A7228FE6289BCE2E6E9021AB /* build:app:AppStore.swift */, 8B252A40E3AE2B33EBD14305 /* build:app:BabyApp.swift */, E03B642FA867EB9592E9198D /* build:app:NotificationService.swift */, 59586ADC99A14BD189D29777 /* build:app:Theme.swift */, 7E5ECA749DAA554FE2A9A7B5 /* build:app:Views/CarePlanView.swift */, 6148BD398C690E6D7AE33B16 /* build:app:Views/FeaturesSupport.swift */, 6716FED530C046D2EF3C8EC0 /* build:app:Views/NutritionView.swift */, 97A57DE98A78F590EAF349EB /* build:app:Views/SettingsView.swift */, 3433F1D689C14CDB285EF92A /* build:app:Views/SetupView.swift */, 30E70AE85EACBBF7F74294AC /* build:app:Views/TodayView.swift */, );
+			files = ( A7228FE6289BCE2E6E9021AB /* build:app:AppStore.swift */, 8B252A40E3AE2B33EBD14305 /* build:app:BabyApp.swift */, E03B642FA867EB9592E9198D /* build:app:NotificationService.swift */, 59586ADC99A14BD189D29777 /* build:app:Theme.swift */, 7E5ECA749DAA554FE2A9A7B5 /* build:app:Views/CarePlanView.swift */, 6148BD398C690E6D7AE33B16 /* build:app:Views/FeaturesSupport.swift */, 6716FED530C046D2EF3C8EC0 /* build:app:Views/NutritionView.swift */, 1ED8AB99C2B10365CA4A38E9 /* build:app:Views/RecipeViews.swift */, 97A57DE98A78F590EAF349EB /* build:app:Views/SettingsView.swift */, 3433F1D689C14CDB285EF92A /* build:app:Views/SetupView.swift */, 30E70AE85EACBBF7F74294AC /* build:app:Views/TodayView.swift */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E2969F4D9528073A94DD0A3A /* phase:app:frameworks */ = {
@@ -298,7 +320,7 @@
 		0883772B0377F9F991AE4EEB /* phase:core:sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( 18E2A1058EC0B90EEFC44A82 /* build:core:BackupCodec.swift */, BED7C489D6D1D7822F746BA2 /* build:core:CareRuleCatalog.swift */, 1F3CDB2BA3DBEA2FF0B98701 /* build:core:DemoData.swift */, 69351FF2662586885A42C58E /* build:core:LocalDay.swift */, 1636D02D162D82C0FF5B98D6 /* build:core:Models.swift */, 1A4974367F607A5A7B70E093 /* build:core:NutritionCalculator.swift */, ABA9558E2870B140532EA7A0 /* build:core:PregnancyCalculator.swift */, );
+			files = ( 18E2A1058EC0B90EEFC44A82 /* build:core:BackupCodec.swift */, BED7C489D6D1D7822F746BA2 /* build:core:CareRuleCatalog.swift */, 1F3CDB2BA3DBEA2FF0B98701 /* build:core:DemoData.swift */, 69351FF2662586885A42C58E /* build:core:LocalDay.swift */, 1636D02D162D82C0FF5B98D6 /* build:core:Models.swift */, 1A4974367F607A5A7B70E093 /* build:core:NutritionCalculator.swift */, ABA9558E2870B140532EA7A0 /* build:core:PregnancyCalculator.swift */, 04020064FADAB73398F1037B /* build:core:Recipe.swift */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9ECECFB3EA48281B922E6282 /* phase:core:frameworks */ = {
@@ -460,7 +482,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
 				LIBRARY_SEARCH_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -488,7 +510,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ( "$(inherited)", "@executable_path/Frameworks", );
 				LIBRARY_SEARCH_PATHS = ( "$(inherited)", "$(BUILT_PRODUCTS_DIR)", );
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.apple1day.baby;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

@@ -264,6 +264,37 @@ public struct CareRule: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
+/// A structured value copied from an actual examination or lab report, so the
+/// app never infers health facts (fetal size, anemia and the like) from dates.
+public struct CheckupResult: Identifiable, Codable, Equatable, Sendable {
+    public var id: UUID
+    public var day: LocalDay
+    public var item: String
+    public var valueText: String
+    public var unit: String
+    public var reference: String
+    public var notes: String
+
+    public init(id: UUID = UUID(), day: LocalDay, item: String,
+                valueText: String = "", unit: String = "",
+                reference: String = "", notes: String = "") {
+        self.id = id
+        self.day = day
+        self.item = item
+        self.valueText = valueText
+        self.unit = unit
+        self.reference = reference
+        self.notes = notes
+    }
+
+    public var display: String {
+        let value = valueText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let unitText = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.isEmpty { return "已记录，未填写数值" }
+        return unitText.isEmpty ? value : "\(value) \(unitText)"
+    }
+}
+
 public struct CareItem: Identifiable, Codable, Equatable, Sendable {
     public var id: UUID
     public var ruleID: String?
@@ -272,9 +303,11 @@ public struct CareItem: Identifiable, Codable, Equatable, Sendable {
     public var completedDate: LocalDay?
     public var isSkipped: Bool
     public var notes: String
+    public var results: [CheckupResult]
     public init(id: UUID = UUID(), ruleID: String? = nil, title: String,
                 scheduledDate: LocalDay? = nil, completedDate: LocalDay? = nil,
-                isSkipped: Bool = false, notes: String = "") {
+                isSkipped: Bool = false, notes: String = "",
+                results: [CheckupResult] = []) {
         self.id = id
         self.ruleID = ruleID
         self.title = title
@@ -282,6 +315,23 @@ public struct CareItem: Identifiable, Codable, Equatable, Sendable {
         self.completedDate = completedDate
         self.isSkipped = isSkipped
         self.notes = notes
+        self.results = results
+    }
+}
+
+extension CareItem {
+    /// Backups written by 0.1.0 have no "results" key; treat them as empty.
+    /// Optional fields stay optional because synthesized encoding omits nil values.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        ruleID = try container.decodeIfPresent(String.self, forKey: .ruleID)
+        title = try container.decode(String.self, forKey: .title)
+        scheduledDate = try container.decodeIfPresent(LocalDay.self, forKey: .scheduledDate)
+        completedDate = try container.decodeIfPresent(LocalDay.self, forKey: .completedDate)
+        isSkipped = try container.decode(Bool.self, forKey: .isSkipped)
+        notes = try container.decode(String.self, forKey: .notes)
+        results = try container.decodeIfPresent([CheckupResult].self, forKey: .results) ?? []
     }
 }
 
@@ -292,12 +342,14 @@ public struct AppData: Codable, Equatable, Sendable {
     public var foods: [FoodItem]
     public var intakes: [IntakeEntry]
     public var weights: [WeightEntry]
+    public var recipes: [Recipe]
     public var remindersEnabled: Bool
     public var isDemo: Bool
 
     public init(schemaVersion: Int = 1, profile: PregnancyProfile? = nil,
                 careItems: [CareItem] = [], foods: [FoodItem] = [],
                 intakes: [IntakeEntry] = [], weights: [WeightEntry] = [],
+                recipes: [Recipe] = [],
                 remindersEnabled: Bool = false, isDemo: Bool = false) {
         self.schemaVersion = schemaVersion
         self.profile = profile
@@ -305,7 +357,25 @@ public struct AppData: Codable, Equatable, Sendable {
         self.foods = foods
         self.intakes = intakes
         self.weights = weights
+        self.recipes = recipes
         self.remindersEnabled = remindersEnabled
         self.isDemo = isDemo
+    }
+}
+
+extension AppData {
+    /// Backups written by 0.1.0 have no "recipes" key; treat them as empty.
+    /// Required fields stay strict so corrupted files are still rejected.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+        profile = try container.decodeIfPresent(PregnancyProfile.self, forKey: .profile)
+        careItems = try container.decode([CareItem].self, forKey: .careItems)
+        foods = try container.decode([FoodItem].self, forKey: .foods)
+        intakes = try container.decode([IntakeEntry].self, forKey: .intakes)
+        weights = try container.decode([WeightEntry].self, forKey: .weights)
+        remindersEnabled = try container.decode(Bool.self, forKey: .remindersEnabled)
+        isDemo = try container.decode(Bool.self, forKey: .isDemo)
+        recipes = try container.decodeIfPresent([Recipe].self, forKey: .recipes) ?? []
     }
 }

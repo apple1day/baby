@@ -152,7 +152,7 @@ def project_contents() -> str:
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait",
         "LD_RUNPATH_SEARCH_PATHS": '( "$(inherited)", "@executable_path/Frameworks", )',
-        "MARKETING_VERSION": "0.1.0", "PRODUCT_BUNDLE_IDENTIFIER": "com.apple1day.baby",
+        "MARKETING_VERSION": "0.2.0", "PRODUCT_BUNDLE_IDENTIFIER": "com.apple1day.baby",
         "PRODUCT_NAME": '"$(TARGET_NAME)"', "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"',
         "SUPPORTS_MACCATALYST": "NO", "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES", "TARGETED_DEVICE_FAMILY": "1",

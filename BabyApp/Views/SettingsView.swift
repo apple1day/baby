@@ -78,7 +78,7 @@ struct SettingsView: View {
                 } header: {
                     Text("提醒")
                 } footer: {
-                    Text("仅为已填写预约日期、尚未完成的事项，在前一天上午 9 点安排提醒。已过提醒时刻不会补发，通知是否送达取决于系统权限和设置。演示模式不会发送通知。")
+                    Text("已预约事项在前一天上午 9 点提醒；使用单胎参考计划且尚未预约的事项，在参考窗口开始当天提醒向医院确认安排。已过提醒时刻不会补发，通知是否送达取决于系统权限和设置。演示模式不会发送通知。")
                 }
 
                 Section {
@@ -132,7 +132,7 @@ struct SettingsView: View {
                     Button("清空记录并重新开始", role: .destructive) { confirmClear = true }
                         .accessibilityIdentifier("settings.clear")
                 } footer: {
-                    Text("小芽 0.1.0 · 无广告 · 无账号\n请先导出备份，再进行切换或清空操作。")
+                    Text("小芽 0.2.0 · 无广告 · 无账号\n请先导出备份，再进行切换或清空操作。")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -291,9 +291,9 @@ private struct AboutPrivacyView: View {
                 Text("参考目标不用于诊断缺乏，也不会转换成补充剂剂量。叶酸仅记录明确标注为 DFE 的数值，避免不同形态直接相加。")
                 Text("产检项目有适用条件，时间表不代表每一项都必须进行。医生确认的安排和医院预约优先。")
             }
-            Section("首版范围") {
-                Text("支持孕期档案、产检事项、食品与补充剂标签记录、体重趋势、本地提醒、JSON 导出恢复。")
-                Text("首版尚未接入 Apple 健康，不包含拍照识别、自动配餐、诊断或云同步。")
+            Section("当前版本范围") {
+                Text("支持孕期档案、产检事项与检查结果、常用食物与菜谱、体重趋势、餐次完整性提示、本地提醒（预约与参考窗口）、JSON 导出恢复。")
+                Text("尚未接入 Apple 健康，不包含拍照识别、自动配餐、诊断或云同步。旧版备份（0.1.0）可以继续导入，新增的菜谱和检查结果字段按空处理。")
             }
         }
         .font(.subheadline)

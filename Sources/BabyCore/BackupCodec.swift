@@ -56,13 +56,17 @@ public enum BackupCodec {
         guard data.schemaVersion == currentSchemaVersion else {
             throw BackupError.unsupportedVersion(data.schemaVersion)
         }
-        guard data.careItems.count + data.foods.count + data.intakes.count + data.weights.count <= maximumRecords else {
+        let resultCount = data.careItems.reduce(0) { $0 + $1.results.count }
+        guard data.careItems.count + data.foods.count + data.intakes.count + data.weights.count
+                + data.recipes.count + resultCount <= maximumRecords else {
             throw BackupError.invalid("记录数量超过当前版本支持范围。")
         }
         try unique(data.careItems.map(\.id), field: "产检事项")
         try unique(data.foods.map(\.id), field: "常用食品")
         try unique(data.intakes.map(\.id), field: "饮食记录")
         try unique(data.weights.map(\.id), field: "体重记录")
+        try unique(data.recipes.map(\.id), field: "菜谱")
+        try unique(data.careItems.flatMap { $0.results.map(\.id) }, field: "检查结果")
 
         if let profile = data.profile {
             try day(profile.dueDate, field: "预产期")
@@ -88,6 +92,18 @@ public enum BackupCodec {
             guard !(item.isSkipped && item.completedDate != nil) else {
                 throw BackupError.invalid("事项不能同时标记为完成和跳过。")
             }
+            for result in item.results {
+                try day(result.day, field: "检查日期")
+                try text(result.item, field: "检查项目", maximum: 200, required: true)
+                try text(result.valueText, field: "检查结果", maximum: 400)
+                try text(result.unit, field: "结果单位", maximum: 100)
+                try text(result.reference, field: "参考范围", maximum: 1_000)
+                try text(result.notes, field: "结果备注", maximum: 2_000)
+            }
+        }
+
+        for recipe in data.recipes {
+            try validateRecipe(recipe, demoMode: data.isDemo)
         }
 
         for food in data.foods { try validateFood(food, demoMode: data.isDemo) }
@@ -116,6 +132,28 @@ public enum BackupCodec {
         try nutrients(food.nutrients, field: food.name)
         if food.isExample && !demoMode {
             throw BackupError.invalid("演示食品仅可保留在演示模式，请用真实标签建立自己的食品记录。")
+        }
+    }
+
+    private static func validateRecipe(_ recipe: Recipe, demoMode: Bool) throws {
+        try text(recipe.name, field: "菜谱名称", maximum: 200, required: true)
+        try text(recipe.notes, field: "菜谱备注", maximum: 2_000)
+        try text(recipe.source, field: "菜谱来源", maximum: 2_000, required: true)
+        try positive(recipe.totalServings, field: "菜谱总份数")
+        try unique(recipe.ingredients.map(\.id), field: "菜谱配料")
+        for ingredient in recipe.ingredients {
+            try positive(ingredient.quantity, field: "配料用量")
+            try validateFood(ingredient.food, demoMode: demoMode)
+            let ratio = ingredient.quantity / ingredient.food.basisAmount
+            guard ratio.isFinite else { throw BackupError.invalid("配料用量与标签基准不匹配。") }
+            for key in NutrientKey.allCases {
+                if let value = ingredient.food.nutrients[key], !(value * ratio).isFinite {
+                    throw BackupError.invalid("营养计算超出支持范围，请核对配料份量和单位。")
+                }
+            }
+        }
+        guard RecipeCalculator.perServing(recipe: recipe) != nil else {
+            throw BackupError.invalid("菜谱总份数无法参与营养分摊。")
         }
     }
 

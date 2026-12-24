@@ -183,6 +183,12 @@ struct TodayView: View {
                     } else {
                         Text("\(totals.knownCounts[.energyKcal, default: 0])/\(totals.entryCount) 笔含能量数据。记录不完整时，合计不代表全天摄入。")
                             .font(.footnote).foregroundStyle(.secondary)
+                        let missing = NutritionCalculator.missingMeals(entries: todaysEntries)
+                            .filter { [Meal.breakfast, .lunch, .dinner].contains($0) }
+                        if !missing.isEmpty {
+                            Text("\(missing.map(\.title).joined(separator: "、"))尚未记录，当前合计不代表全天摄入。")
+                                .font(.footnote).foregroundStyle(AppTheme.accent)
+                        }
                     }
                     if target == nil {
                         Text("需要对照目标时，可在“我的”中录入医生或营养师给出的能量方案。")

@@ -139,6 +139,10 @@ private struct CareItemRow: View {
                 if !item.notes.isEmpty {
                     Text(item.notes).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                 }
+                if !item.results.isEmpty {
+                    Label("\(item.results.count) 项检查结果", systemImage: "doc.text")
+                        .font(.caption).foregroundStyle(AppTheme.accent)
+                }
                 FeatureBadge(title: CarePresentation.status(for: item, profile: store.profile, today: store.today),
                              color: CarePresentation.needsReview(item, profile: store.profile, today: store.today) ? .orange : AppTheme.accent)
             }
@@ -160,6 +164,9 @@ struct CareEditorSheet: View {
     @State private var completed: Bool
     @State private var completedDate: Date
     @State private var skipped: Bool
+    @State private var results: [CheckupResult]
+    @State private var editingResult: CheckupResult?
+    @State private var showingResultEditor = false
 
     init(item: CareItem?) {
         original = item
@@ -170,6 +177,7 @@ struct CareEditorSheet: View {
         _completed = State(initialValue: item?.completedDate != nil)
         _completedDate = State(initialValue: item?.completedDate?.asDate() ?? Date())
         _skipped = State(initialValue: item?.isSkipped ?? false)
+        _results = State(initialValue: item?.results ?? [])
     }
 
     private var rule: CareRule? {
@@ -220,6 +228,42 @@ struct CareEditorSheet: View {
                     Toggle("本次跳过 / 不适用", isOn: $skipped)
                         .onChange(of: skipped) { _, value in if value { completed = false } }
                 }
+                Section {
+                    ForEach(results) { result in
+                        Button { editingResult = result } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: "doc.text")
+                                    .font(.subheadline).foregroundStyle(AppTheme.accent)
+                                    .frame(width: 28, height: 28)
+                                    .background(AppTheme.sage.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(result.item).font(.subheadline.weight(.medium)).foregroundStyle(.primary)
+                                    Text("\(result.display) · \(FeatureFormat.shortDate(result.day))")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.plain)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                results.removeAll { $0.id == result.id }
+                            } label: {
+                                Label("删除", systemImage: "trash")
+                            }
+                        }
+                    }
+                    Button { showingResultEditor = true } label: {
+                        Label("添加检查结果", systemImage: "plus.circle")
+                    }
+                    .accessibilityIdentifier("care.addResult")
+                } header: {
+                    Text("检查结果")
+                } footer: {
+                    Text("只记录报告上实际写下的内容，例如超声数值、化验结果和报告的参考范围。应用不会据此判断健康状况。")
+                }
                 if let rule {
                     Section("参考窗口") {
                         Text(rule.displayWindow).font(.headline)
@@ -256,6 +300,18 @@ struct CareEditorSheet: View {
                         .accessibilityIdentifier("care.save")
                 }
             }
+            .sheet(isPresented: $showingResultEditor) {
+                CheckupResultEditorSheet(day: completedDate, onSave: { result in
+                    results.append(result)
+                })
+            }
+            .sheet(item: $editingResult) { result in
+                CheckupResultEditorSheet(result: result, onSave: { updated in
+                    if let index = results.firstIndex(where: { $0.id == updated.id }) {
+                        results[index] = updated
+                    }
+                })
+            }
         }
         .tint(AppTheme.accent)
     }
@@ -266,8 +322,89 @@ struct CareEditorSheet: View {
                             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                             scheduledDate: hasAppointment ? LocalDay(date: scheduledDate) : nil,
                             completedDate: completed ? LocalDay(date: completedDate) : nil,
-                            isSkipped: skipped, notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
+                            isSkipped: skipped, notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                            results: results)
         store.saveCareItem(item)
         if store.errorMessage == nil { dismiss() }
+    }
+}
+
+private struct CheckupResultEditorSheet: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    private let original: CheckupResult?
+    private let onSave: (CheckupResult) -> Void
+    @State private var day: Date
+    @State private var item: String
+    @State private var valueText: String
+    @State private var unit: String
+    @State private var reference: String
+    @State private var notes: String
+
+    init(day: Date = Date(), result: CheckupResult? = nil, onSave: @escaping (CheckupResult) -> Void) {
+        original = result
+        self.onSave = onSave
+        _day = State(initialValue: result?.day.asDate() ?? day)
+        _item = State(initialValue: result?.item ?? "")
+        _valueText = State(initialValue: result?.valueText ?? "")
+        _unit = State(initialValue: result?.unit ?? "")
+        _reference = State(initialValue: result?.reference ?? "")
+        _notes = State(initialValue: result?.notes ?? "")
+    }
+
+    private var valid: Bool {
+        !item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && item.count <= 200 && valueText.count <= 400 && unit.count <= 100
+            && reference.count <= 1000 && notes.count <= 2000
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("报告内容") {
+                    TextField("检查项目，例如血红蛋白、NT 厚度", text: $item)
+                        .accessibilityIdentifier("result.item")
+                    DatePicker("检查日期", selection: $day, in: ...Date(), displayedComponents: .date)
+                }
+                Section {
+                    HStack {
+                        TextField("结果数值或描述", text: $valueText)
+                            .accessibilityIdentifier("result.value")
+                        TextField("单位", text: $unit)
+                            .frame(maxWidth: 110)
+                            .accessibilityIdentifier("result.unit")
+                    }
+                    TextField("报告上的参考范围或结论", text: $reference)
+                        .accessibilityIdentifier("result.reference")
+                    TextField("备注", text: $notes, axis: .vertical)
+                        .lineLimit(2...4)
+                        .accessibilityIdentifier("result.notes")
+                } footer: {
+                    Text("按报告原文记录，例如数值 112、单位 g/L、参考范围 110～160。数值缺失时也可以只记描述。")
+                }
+                if let message = store.errorMessage {
+                    Text(message).font(.footnote).foregroundStyle(.red)
+                }
+            }
+            .navigationTitle(original == nil ? "添加检查结果" : "编辑检查结果")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        onSave(CheckupResult(id: original?.id ?? UUID(), day: LocalDay(date: day),
+                                             item: item.trimmingCharacters(in: .whitespacesAndNewlines),
+                                             valueText: valueText.trimmingCharacters(in: .whitespacesAndNewlines),
+                                             unit: unit.trimmingCharacters(in: .whitespacesAndNewlines),
+                                             reference: reference.trimmingCharacters(in: .whitespacesAndNewlines),
+                                             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines)))
+                        dismiss()
+                    }
+                    .disabled(!valid || store.storageBlocked)
+                    .accessibilityIdentifier("result.save")
+                }
+            }
+        }
+        .tint(AppTheme.accent)
     }
 }

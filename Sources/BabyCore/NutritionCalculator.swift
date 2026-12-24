@@ -31,4 +31,17 @@ public enum NutritionCalculator {
         }
         return NutritionTotals(values: sums, knownCounts: counts, entryCount: entries.count)
     }
+
+    /// Entry counts per meal, used to show which meals have not been recorded yet.
+    public static func mealCoverage(entries: [IntakeEntry]) -> [Meal: Int] {
+        var counts = Dictionary(uniqueKeysWithValues: Meal.allCases.map { ($0, 0) })
+        for entry in entries { counts[entry.meal, default: 0] += 1 }
+        return counts
+    }
+
+    /// Meals with no recorded entries, in the usual day order.
+    public static func missingMeals(entries: [IntakeEntry]) -> [Meal] {
+        let coverage = mealCoverage(entries: entries)
+        return Meal.allCases.filter { coverage[$0, default: 0] == 0 }
+    }
 }

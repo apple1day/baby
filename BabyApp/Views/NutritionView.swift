@@ -6,6 +6,7 @@ struct NutritionView: View {
     @State private var selectedDate = Date()
     @State private var showingIntake = false
     @State private var showingFoods = false
+    @State private var showingRecipes = false
     @State private var deletingEntry: IntakeEntry?
     @State private var editingEntry: IntakeEntry?
 
@@ -74,8 +75,17 @@ struct NutritionView: View {
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                         }
                     }
+                    Button { showingRecipes = true } label: {
+                        HStack {
+                            Label("我的菜谱", systemImage: "frying.pan")
+                            Spacer()
+                            Text("\(store.data.recipes.count) 项").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                    }
+                    .accessibilityIdentifier("nutrition.recipes")
                 } footer: {
-                    Text("修改常用食物只影响之后的录入；历史摄入保留当时的成分和份量。")
+                    Text("修改常用食物只影响之后的录入；历史摄入保留当时的成分和份量。菜谱保存时同样复制配料资料，之后改动不影响已记录的分摊结果。")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -91,6 +101,7 @@ struct NutritionView: View {
             .sheet(isPresented: $showingIntake) { IntakeEditorSheet(day: selectedDay) }
             .sheet(item: $editingEntry) { IntakeEditorSheet(day: $0.day, entry: $0) }
             .sheet(isPresented: $showingFoods) { FoodLibrarySheet() }
+            .sheet(isPresented: $showingRecipes) { RecipeLibrarySheet() }
             .alert("删除这笔摄入记录？", isPresented: Binding(get: { deletingEntry != nil }, set: { if !$0 { deletingEntry = nil } })) {
                 Button("取消", role: .cancel) { deletingEntry = nil }
                 Button("删除", role: .destructive) {
@@ -106,6 +117,7 @@ struct NutritionView: View {
 
     private var nutritionSummary: some View {
         let totals = NutritionCalculator.totals(entries: entries)
+        let coverage = NutritionCalculator.mealCoverage(entries: entries)
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("共 \(entries.count) 笔记录").font(.subheadline.weight(.medium))
@@ -116,6 +128,21 @@ struct NutritionView: View {
                 ForEach(NutrientKey.allCases, id: \.rawValue) { key in
                     NutrientSummaryTile(key: key, value: totals.values[key], knownCount: totals.knownCounts[key, default: 0],
                                         totalCount: totals.entryCount, target: target(for: key))
+                }
+            }
+            if !entries.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(meals, id: \.rawValue) { meal in
+                        let count = coverage[meal, default: 0]
+                        Text(count > 0 ? "\(meal.title) \(count) 笔" : "\(meal.title) 未记录")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(count > 0 ? AppTheme.accent : Color.secondary)
+                            .background((count > 0 ? AppTheme.accent.opacity(0.1) : Color.secondary.opacity(0.08)),
+                                        in: Capsule())
+                            .accessibilityLabel(count > 0 ? "\(meal.title)，\(count) 笔记录" : "\(meal.title)，尚未记录")
+                    }
                 }
             }
         }
@@ -197,14 +224,23 @@ private struct IntakeRow: View {
     }
 }
 
+private enum IntakeSourceKind: String, CaseIterable, Identifiable {
+    case food, recipe
+    var id: Self { self }
+    var title: String { self == .food ? "食物 / 补充剂" : "菜谱" }
+}
+
 private struct IntakeEditorSheet: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var date: Date
     @State private var meal: Meal = .breakfast
+    @State private var sourceKind: IntakeSourceKind = .food
     @State private var selectedFoodID: UUID?
+    @State private var selectedRecipeID: UUID?
     @State private var quantity = "100"
     @State private var showingFoodEditor = false
+    @State private var showingRecipeEditor = false
     private let original: IntakeEntry?
     private let meals: [Meal] = [.breakfast, .lunch, .dinner, .snack]
 
@@ -225,11 +261,16 @@ private struct IntakeEditorSheet: View {
         return choices
     }
     private var selectedFood: FoodItem? { availableFoods.first { $0.id == selectedFoodID } }
+    private var selectedRecipe: Recipe? { store.data.recipes.first { $0.id == selectedRecipeID } }
     private var parsedQuantity: Double? {
         guard let value = FeatureFormat.decimal(quantity), value > 0, value <= 1_000_000 else { return nil }
         return value
     }
     private var preview: NutrientValues? {
+        if sourceKind == .recipe {
+            guard let recipe = selectedRecipe, let amount = parsedQuantity else { return nil }
+            return RecipeCalculator.nutrients(recipe: recipe, servings: amount)
+        }
         guard let food = selectedFood, let amount = parsedQuantity, food.basisAmount > 0 else { return nil }
         return food.nutrients.scaled(by: amount / food.basisAmount)
     }
@@ -244,29 +285,55 @@ private struct IntakeEditorSheet: View {
                     }
                 }
                 Section {
-                    if !availableFoods.isEmpty {
-                        Picker("食物或补充剂", selection: $selectedFoodID) {
-                            Text("请选择").tag(Optional<UUID>.none)
-                            ForEach(availableFoods) { food in Text(food.name).tag(Optional(food.id)) }
+                    Picker("记录方式", selection: $sourceKind) {
+                        ForEach(IntakeSourceKind.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    if sourceKind == .food {
+                        if !availableFoods.isEmpty {
+                            Picker("食物或补充剂", selection: $selectedFoodID) {
+                                Text("请选择").tag(Optional<UUID>.none)
+                                ForEach(availableFoods) { food in Text(food.name).tag(Optional(food.id)) }
+                            }
+                            .accessibilityIdentifier("nutrition.food")
+                            .onChange(of: selectedFoodID) { _, _ in
+                                if let food = selectedFood { quantity = food.unit == .serving ? "1" : "100" }
+                            }
+                        } else {
+                            Text("先按标签建立一项常用食物，之后就可以直接选择份量。")
+                                .font(.subheadline).foregroundStyle(.secondary)
                         }
-                        .accessibilityIdentifier("nutrition.food")
-                        .onChange(of: selectedFoodID) { _, _ in
-                            if let food = selectedFood { quantity = food.unit == .serving ? "1" : "100" }
+                        Button { showingFoodEditor = true } label: {
+                            Label("新建食物 / 补充剂", systemImage: "plus.circle")
                         }
+                        .accessibilityIdentifier("nutrition.newFood")
                     } else {
-                        Text("先按标签建立一项常用食物，之后就可以直接选择份量。")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                        if !store.data.recipes.isEmpty {
+                            Picker("菜谱", selection: $selectedRecipeID) {
+                                Text("请选择").tag(Optional<UUID>.none)
+                                ForEach(store.data.recipes) { recipe in
+                                    Text("\(recipe.name)（共 \(FeatureFormat.number(recipe.totalServings)) 份）").tag(Optional(recipe.id))
+                                }
+                            }
+                            .accessibilityIdentifier("nutrition.recipe")
+                            .onChange(of: selectedRecipeID) { _, _ in
+                                if selectedRecipe != nil { quantity = "1" }
+                            }
+                        } else {
+                            Text("先建立一份菜谱，按配料和总份数保存后，记录时只需填写吃掉了几份。")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Button { showingRecipeEditor = true } label: {
+                            Label("新建菜谱", systemImage: "plus.circle")
+                        }
+                        .accessibilityIdentifier("nutrition.newRecipe")
                     }
-                    Button { showingFoodEditor = true } label: {
-                        Label("新建食物 / 补充剂", systemImage: "plus.circle")
-                    }
-                    .accessibilityIdentifier("nutrition.newFood")
                     if original != nil {
                         Text("原食物使用记录当时的成分。修改份量后，会按同一份成分资料重新计算。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: { Text("选择资料") }
-                if let food = selectedFood {
+                if sourceKind == .food, let food = selectedFood {
                     Section {
                         HStack {
                             Text("实际摄入量")
@@ -298,6 +365,34 @@ private struct IntakeEditorSheet: View {
                         }
                     }
                 }
+                if sourceKind == .recipe, let recipe = selectedRecipe {
+                    Section {
+                        HStack {
+                            Text("吃掉的份数")
+                            Spacer()
+                            TextField("数量", text: $quantity)
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .accessibilityIdentifier("nutrition.quantity")
+                            Text("份").foregroundStyle(.secondary)
+                        }
+                        if !quantity.isEmpty && parsedQuantity == nil {
+                            Text("请输入大于 0 的有效数字。")
+                                .font(.footnote).foregroundStyle(.red)
+                        }
+                    } footer: {
+                        Text("菜谱按配料总量平均分摊到每份。\(recipe.source)")
+                    }
+                    if let preview {
+                        Section("本次摄入估计") {
+                            ForEach(NutrientKey.allCases, id: \.rawValue) { key in
+                                if let value = preview[key] {
+                                    LabeledContent(key.title, value: "\(FeatureFormat.number(value)) \(key.unit)")
+                                }
+                            }
+                        }
+                    }
+                }
                 if let message = store.errorMessage {
                     Text(message).font(.footnote).foregroundStyle(.red)
                 }
@@ -308,15 +403,15 @@ private struct IntakeEditorSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存", action: save)
-                        .disabled(selectedFood == nil || parsedQuantity == nil || store.storageBlocked)
+                        .disabled(saveDisabled || store.storageBlocked)
                         .accessibilityIdentifier("nutrition.save")
                 }
             }
             .onAppear {
-                if selectedFoodID == nil, let first = availableFoods.first {
-                    selectedFoodID = first.id
-                    quantity = first.unit == .serving ? "1" : "100"
-                }
+                applyDefaultSelection()
+            }
+            .onChange(of: sourceKind) { _, _ in
+                applyDefaultSelection()
             }
             .sheet(isPresented: $showingFoodEditor) {
                 FoodEditorSheet(food: nil) { food in
@@ -327,13 +422,42 @@ private struct IntakeEditorSheet: View {
                     return true
                 }
             }
+            .sheet(isPresented: $showingRecipeEditor) {
+                RecipeLibrarySheet()
+            }
         }
         .tint(AppTheme.accent)
     }
 
+    private var saveDisabled: Bool {
+        if sourceKind == .recipe { return selectedRecipe == nil || parsedQuantity == nil }
+        return selectedFood == nil || parsedQuantity == nil
+    }
+
+    private func applyDefaultSelection() {
+        if sourceKind == .recipe {
+            if selectedRecipeID == nil, let first = store.data.recipes.first {
+                selectedRecipeID = first.id
+                quantity = "1"
+            }
+        } else if selectedFoodID == nil, let first = availableFoods.first {
+            selectedFoodID = first.id
+            quantity = first.unit == .serving ? "1" : "100"
+        }
+    }
+
     private func save() {
-        guard let food = selectedFood, let amount = parsedQuantity else { return }
-        store.addIntake(IntakeEntry(id: original?.id ?? UUID(), day: LocalDay(date: date), meal: meal, food: food, quantity: amount))
+        guard let amount = parsedQuantity else { return }
+        if sourceKind == .recipe {
+            guard let recipe = selectedRecipe,
+                  let food = RecipeCalculator.servingFood(recipe: recipe) else { return }
+            store.addIntake(IntakeEntry(id: original?.id ?? UUID(), day: LocalDay(date: date),
+                                        meal: meal, food: food, quantity: amount))
+        } else {
+            guard let food = selectedFood else { return }
+            store.addIntake(IntakeEntry(id: original?.id ?? UUID(), day: LocalDay(date: date),
+                                        meal: meal, food: food, quantity: amount))
+        }
         if store.errorMessage == nil { dismiss() }
     }
 }
