@@ -65,7 +65,7 @@ final class BabyUITests: XCTestCase {
         XCTAssertTrue(app.buttons["nutrition.add"].waitForExistence(timeout: 5))
         attachScreen("Nutrition", in: app)
         tapTab("我的", identifier: "tab.settings", in: app)
-        XCTAssertTrue(app.tabBars.buttons["我的"].exists || app.tabBars.buttons["tab.settings"].exists)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
         attachScreen("Settings", in: app)
     }
 
@@ -73,14 +73,17 @@ final class BabyUITests: XCTestCase {
     func testCustomCareItemSurvivesAppRestart() {
         var app = launch(demo: true)
         tapTab("产检", identifier: "tab.care", in: app)
-        app.buttons["care.add"].tap()
+        let add = app.buttons["care.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
         let title = app.textFields["care.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "The add button must open the care editor.")
         title.tap()
         title.typeText("Persistence check")
         let save = app.buttons["care.save"]
         XCTAssertTrue(save.isEnabled)
         save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10))
         let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Persistence check")).firstMatch
         reveal(saved, in: app)
         XCTAssertTrue(saved.exists)
@@ -99,15 +102,15 @@ final class BabyUITests: XCTestCase {
     func testNutritionEntryCanBeSavedFromDemoFood() {
         let app = launch(demo: true)
         tapTab("饮食", identifier: "tab.nutrition", in: app)
+        XCTAssertTrue(app.staticTexts["共 4 笔记录"].waitForExistence(timeout: 10))
         app.buttons["nutrition.add"].tap()
         let quantity = app.textFields["nutrition.quantity"]
-        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        XCTAssertTrue(quantity.waitForExistence(timeout: 10), "The add button must open the intake editor.")
         XCTAssertTrue(app.buttons["nutrition.save"].isEnabled)
         app.buttons["nutrition.save"].tap()
         XCTAssertTrue(app.buttons["nutrition.add"].waitForExistence(timeout: 5), "Saving returns to the nutrition journal.")
-        let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
-                                                   object: app.buttons["nutrition.save"])
-        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+        XCTAssertTrue(app.buttons["nutrition.save"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["共 5 笔记录"].waitForExistence(timeout: 10))
     }
 }
 
