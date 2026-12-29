@@ -27,7 +27,7 @@ def simulator_type(runtimes):
         if not runtime["isAvailable"] or ".iOS-" not in runtime["identifier"]:
             continue
         ios = runtime["version"]
-        if not (ios + ".").startswith(version + ".") and version:
+        if version and not (ios + ".").startswith(version + "."):
             continue
         parts = tuple(map(int, ios.split(".")))
         if parts < (17,):
@@ -87,12 +87,12 @@ def run(command, log, timeout, *, testing=False):
     return process.returncode
 
 
-def test_cases(nodes):
+def case_nodes(nodes):
     for node in nodes:
         if node["nodeType"] == "Test Case":
             yield node
         else:
-            yield from test_cases(node.get("children", []))
+            yield from case_nodes(node.get("children", []))
 
 
 def report(out, code, error):
@@ -102,7 +102,9 @@ def report(out, code, error):
                 for name in re.findall(r"^\s*func (test\w+)\(", path.read_text(), re.M)}
     rows = {name: ("Not run", "-") for name in sorted(expected)}
     for name, state, duration in CASE.findall(text):
-        rows[name] = ("Incomplete" if state == "started" else state.title(), duration or "-")
+        # A later successful retry cannot hide a failure or a skip.
+        if rows.get(name, (None,))[0] not in ("Failed", "Skipped"):
+            rows[name] = ("Incomplete" if state == "started" else state.title(), duration + "s" if duration else "-")
     bundle = out / "BabyUITests.xcresult"
     complete = False
     if log.exists():
@@ -118,14 +120,17 @@ def report(out, code, error):
             tests = out / "tests.json"
             with tests.open("w") as fp:
                 subprocess.run(tool + ["get", "test-results", "tests"] + path, stdout=fp, check=True, timeout=60)
-            cases = list(test_cases(json.loads(tests.read_text())["testNodes"]))
+            cases = list(case_nodes(json.loads(tests.read_text())["testNodes"]))
             complete = bool(expected) and len(cases) == len(expected)
             seen = set()
             for node in cases:
-                name = node["name"].split("(")[0].split("/")[-1].split(".")[-1]
+                name = (node.get("nodeIdentifier") or node["name"]).split("(")[0].split("/")[-1].split(".")[-1]
                 seen.add(name)
                 state = node.get("result", "Unknown")
-                rows[name] = (state, node.get("duration", rows.get(name, (None, "-"))[1]))
+                previous, duration = rows.get(name, (None, "-"))
+                if previous == "Failed" or (previous == "Skipped" and state == "Passed"):
+                    state = previous
+                rows[name] = (state, node.get("duration") or duration)
                 complete &= state == "Passed"
             complete &= seen == expected
             try:
@@ -133,7 +138,7 @@ def report(out, code, error):
                     out / "export.log", 90)
             except (OSError, RuntimeError) as exc:
                 print(f"::warning::Attachment export: {exc}")
-        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
             error = f"{error or ''} {exc}".strip()
     if SERVICE_ERROR.search(text):
         error = error or "XCTest service unavailable"
@@ -142,9 +147,9 @@ def report(out, code, error):
         result, status = "Environment / incomplete results", 2
     elif failed:
         result, status = ("Assertion failure" if "XCTAssert" in text else "Test failure"), 1
-    elif code and not CASE.search(text):
+    elif code is None or (code and not CASE.search(text)):
         result, status = "Environment / runner did not start", 2
-    elif code or not complete or not all(state == "Passed" for state, _ in rows.values()):
+    elif code != 0 or not complete or not all(state == "Passed" for state, _ in rows.values()):
         result, status = "Incomplete or skipped tests" if not complete else "xcodebuild failed", 3
     else:
         result, status = "Passed", 0
@@ -173,11 +178,6 @@ def main():
                                           text=True, timeout=90)
         udid = str(uuid.UUID(created.strip())).upper()
         print(f"Disposable simulator: {udid}")
-        boot = out / "boot.log"
-        run(SIMCTL + ["bootstatus", udid, "-b"], boot, 420)
-        if re.search(r"data\s+migration\s+failed", boot.read_text(), re.I):
-            raise RuntimeError("Simulator data migration failed")
-        subprocess.run(SIMCTL + ["listapps", udid], check=True, timeout=45, stdout=subprocess.DEVNULL)
         with tempfile.TemporaryDirectory(prefix="BabyDerivedData-") as derived:
             destination = ["-destination", f"platform=iOS Simulator,id={udid}"]
             run(["xcodebuild", "-project", "Baby.xcodeproj", "-scheme", "Baby", "-configuration", "Debug",
@@ -186,6 +186,15 @@ def main():
             plans = list(products.glob("*.xctestrun"))
             if len(plans) != 1:
                 raise RuntimeError(f"Expected one .xctestrun, found {len(plans)}")
+            # Finish compilation before the memory-intensive first boot. The first
+            # XCTest case, not an app inventory, confirms the runner is connected.
+            boot = out / "boot.log"
+            run(SIMCTL + ["bootstatus", udid, "-b"], boot, 420)
+            status = boot.read_text(errors="replace")
+            if re.search(r"data\s+migration\s+failed", status, re.I):
+                raise RuntimeError("Simulator data migration failed")
+            if "isTerminal=NO" in status and "isTerminal=YES" not in status:
+                raise RuntimeError("Simulator did not finish booting")
             code = run(["xcodebuild", "test-without-building", "-xctestrun", str(plans[0]), *destination,
                         "-resultBundlePath", str(out / "BabyUITests.xcresult"), "-parallel-testing-enabled", "NO",
                         "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "180",
