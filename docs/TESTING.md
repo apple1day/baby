@@ -70,12 +70,17 @@
 
 ## 自动测试
 
+在仓库根目录按需选择。UI 需要完整 Xcode 16 以上和已安装的 iOS 17 以上模拟器运行时。
+
 ```bash
-swift test
-bash scripts/test-ios.sh
+swift test                             # 核心单元测试
+bash scripts/test-ios.sh               # 工程一致性、核心单元测试和 UI
+python3 -u scripts/test_ui.py          # 仅 UI，与 Actions 共用入口
+BABY_SIMULATOR_OS=26.2 python3 -u scripts/test_ui.py  # 可选，限定运行时
 ```
 
-UI 测试首次使用 `--uitesting --demo` 写入独立测试存储；重启测试使用 `--uitesting --preserve-test-data`。这些启动参数不会清除生产存储。
+脚本默认选择最新可用的兼容 iPhone 运行时，每次创建新设备，不接受已有 UDID。只对本次创建的设备执行关机和删除。所有用例都传入 `--uitesting`，使用 `BabyUITesting` 独立目录。首次启动用例从空档案进入演示，其他用例使用 `--demo` 合成数据。只有重启检查加上 `--preserve-test-data`。
 
-GitHub Actions 的 artifact 中，`attachments/` 保存可选导出的 UI 截图等附件，`.xcresult` 保留完整测试结果和失败位置，在 Mac 上用 Xcode 打开即可检查。若结果包尚未生成或附件导出失败，步骤日志会说明原因，实际测试结果仍作为 CI 成败依据。构建与测试拆成两个工作流：`ios.yml` 负责核心单元测试与无签名编译（含模拟器 `build-for-testing`），`ios-ui-tests.yml` 负责模拟器启动和实际 XCTest。启动步骤会先关闭并擦除模拟器，失败或出现 `Data Migration Failed` 时自动擦除重试一次。若运行日志出现 `test runner hung` / `failed to bless service hub` 等 XCUITest 服务连接错误，视为运行环境不可用，该次 UI 测试发出告警并跳过、不判失败；这类跳过不代表功能通过，请在本机 Xcode 可用时按上面步骤人工验收。CI 不使用任何签名证书，不生成能直接安装到 iPhone 的签名 IPA。
+每次结果在 `build/ui-*/`。先看 `summary.md`、`xcodebuild.log` 与 `tests.json`，再用 Xcode 打开 `BabyUITests.xcresult`。启动和编译分开计时，开始执行前最多等待 420 秒，单项 XCTest 限时 180 秒，整个测试命令最长 22 分钟，包含收尾。超时先中断并等待写盘。只有完整结果中的全部用例都通过且测试命令正常退出才算成功。环境异常、未执行、跳过和断言失败分别报告。结果包不完整时保留原始日志，单独的附件导出失败只警告。
 
+GitHub Actions 的 `ios.yml` 负责核心单元测试和无签名编译。`ios-ui-tests.yml` 在推送到 `main`、`ci/ios-ui-*` 分支或手动触发时运行。UI 使用模拟器默认本地签名，无需真机证书。请在 `baby-ios-test-results` 查看保留 7 天的结果。

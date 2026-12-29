@@ -32,25 +32,8 @@ private struct AppRootView: View {
             } else if store.profile == nil {
                 SetupView()
             } else {
-                TabView(selection: $selection) {
-                    TodayView()
-                        .tabItem { Label("今天", systemImage: "leaf") }
-                        .tag(AppTab.today)
-                        .accessibilityIdentifier("tab.today")
-                    CarePlanView()
-                        .tabItem { Label("产检", systemImage: "calendar") }
-                        .tag(AppTab.care)
-                        .accessibilityIdentifier("tab.care")
-                    NutritionView()
-                        .tabItem { Label("饮食", systemImage: "fork.knife") }
-                        .tag(AppTab.nutrition)
-                        .accessibilityIdentifier("tab.nutrition")
-                    SettingsView()
-                        .tabItem { Label("我的", systemImage: "person.crop.circle") }
-                        .tag(AppTab.settings)
-                        .accessibilityIdentifier("tab.settings")
-                }
-                .safeAreaInset(edge: .top, spacing: 0) {
+                // An inset on TabView can cover the navigation bar's add button on iOS 26.
+                VStack(spacing: 0) {
                     if store.data.isDemo {
                         HStack(spacing: 8) {
                             Image(systemName: "sparkles").accessibilityHidden(true)
@@ -65,6 +48,24 @@ private struct AppRootView: View {
                         .foregroundStyle(AppTheme.accent)
                         .background(AppTheme.sage)
                         .accessibilityIdentifier("demo.banner")
+                    }
+                    TabView(selection: $selection) {
+                        TodayView()
+                            .tabItem { Label("今天", systemImage: "leaf") }
+                            .tag(AppTab.today)
+                            .accessibilityIdentifier("tab.today")
+                        CarePlanView()
+                            .tabItem { Label("产检", systemImage: "calendar") }
+                            .tag(AppTab.care)
+                            .accessibilityIdentifier("tab.care")
+                        NutritionView()
+                            .tabItem { Label("饮食", systemImage: "fork.knife") }
+                            .tag(AppTab.nutrition)
+                            .accessibilityIdentifier("tab.nutrition")
+                        SettingsView()
+                            .tabItem { Label("我的", systemImage: "person.crop.circle") }
+                            .tag(AppTab.settings)
+                            .accessibilityIdentifier("tab.settings")
                     }
                 }
             }
